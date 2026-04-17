@@ -122,13 +122,11 @@ class MetaflowCardComponent(object):
 
     @property
     def component_id(self):
-        return self._component_id
+        pass
 
     @component_id.setter
     def component_id(self, value):
-        if not isinstance(value, str):
-            raise TypeError("Component ID must be a string")
-        self._component_id = value
+        pass
 
     def update(self, *args, **kwargs):
         """
@@ -150,8 +148,6 @@ def create_component_id(component):
 
 def with_default_component_id(func):
     def ret_func(self, *args, **kwargs):
-        if self.component_id is None:
-            self.component_id = create_component_id(self)
-        return func(self, *args, **kwargs)
+        pass
 
     return ret_func

@@ -55,10 +55,7 @@ class NullMonitor(object):
             yield
 
     def gauge(self, gauge):
-        if self._sidecar.is_active:
-            payload = {"gauge": gauge.serialize()}
-            msg = Message(MessageTypes.BEST_EFFORT, payload)
-            self._sidecar.send(msg)
+        pass
 
     @classmethod
     def get_worker(cls):
@@ -77,7 +74,7 @@ class Metric(object):
 
     @property
     def metric_type(self):
-        return self._type
+        pass
 
     @property
     def name(self):
@@ -132,7 +129,7 @@ class Timer(Metric):
 
     @property
     def duration(self):
-        return self._end - self._start
+        pass
 
     @property
     def value(self):

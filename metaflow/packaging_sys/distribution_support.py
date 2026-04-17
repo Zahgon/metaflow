@@ -44,36 +44,22 @@ else:
         Return a mapping of top-level packages to their
         distributions.
         """
-        pkg_to_dist = defaultdict(list)
-        for dist in metadata.distributions():
-            for pkg in _top_level_declared(dist) or _top_level_inferred(dist):
-                pkg_to_dist[pkg].append(dist.metadata["Name"])
-        return dict(pkg_to_dist)
+        pass
 
     def _top_level_declared(dist: metadata.Distribution) -> List[str]:
-        return (dist.read_text("top_level.txt") or "").split()
+        pass
 
     def _topmost(name: "pathlib.PurePosixPath") -> Optional[str]:
         """
         Return the top-most parent as long as there is a parent.
         """
-        top, *rest = name.parts
-        return top if rest else None
+        pass
 
     def _get_toplevel_name(name: "pathlib.PurePosixPath") -> str:
-        return _topmost(name) or (
-            # python/typeshed#10328
-            inspect.getmodulename(name)  # type: ignore
-            or str(name)
-        )
+        pass
 
     def _top_level_inferred(dist: "metadata.Distribution"):
-        opt_names = set(map(_get_toplevel_name, dist.files or []))
-
-        def importable_name(name):
-            return "." not in name
-
-        return filter(importable_name, opt_names)
+        pass
 
     packages_distributions = _packages_distributions
 
@@ -137,17 +123,4 @@ class PackagedDistributionFinder(metadata.DistributionFinder):
         self._dist_info = dist_info
 
     def find_distributions(self, context=metadata.DistributionFinder.Context()):
-        if context.name is None:
-            # Yields all known distributions
-            for name, info in self._dist_info.items():
-                yield PackagedDistribution(
-                    os.path.join(get_metaflow_root(), name), info
-                )
-            return None
-        name = name_normalizer.sub("-", cast(str, context.name)).lower()
-        if name in self._dist_info:
-            yield PackagedDistribution(
-                os.path.join(get_metaflow_root(), cast(str, context.name)),
-                self._dist_info[name],
-            )
-        return None
+        pass

@@ -65,45 +65,7 @@ class SpotTerminationMonitorSidecar(object):
             return False
 
     def _monitor_loop(self):
-        while self.is_alive:
-            try:
-                response = self._make_ec2_request(url=self.METADATA_URL, timeout=1)
-                if response.status_code == 200:
-                    termination_time = response.text
-                    self._emit_termination_metadata(termination_time)
-                    os.kill(os.getppid(), signal.SIGTERM)
-                    break
-            except (requests.exceptions.RequestException, requests.exceptions.Timeout):
-                pass
-            time.sleep(self.POLL_INTERVAL)
+        pass
 
     def _emit_termination_metadata(self, termination_time):
-        flow_filename = os.getenv("METAFLOW_FLOW_FILENAME")
-        pathspec = os.getenv("MF_PATHSPEC")
-        _, run_id, step_name, task_id = pathspec.split("/")
-        retry_count = os.getenv("MF_ATTEMPT")
-
-        with open("/tmp/spot_termination_notice", "w") as fp:
-            fp.write(termination_time)
-
-        command = [
-            sys.executable,
-            f"/metaflow/{flow_filename}",
-            "spot-metadata",
-            "record",
-            "--run-id",
-            run_id,
-            "--step-name",
-            step_name,
-            "--task-id",
-            task_id,
-            "--termination-notice-time",
-            termination_time,
-            "--tag",
-            "attempt_id:{}".format(retry_count),
-        ]
-
-        result = subprocess.run(command, capture_output=True, text=True)
-
-        if result.returncode != 0:
-            print(f"Failed to record spot termination metadata: {result.stderr}")
+        pass

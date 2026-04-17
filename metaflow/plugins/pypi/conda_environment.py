@@ -66,8 +66,7 @@ class CondaEnvironment(MetaflowEnvironment):
         def make_thread_safe(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                with print_lock:
-                    return func(*args, **kwargs)
+                pass
 
             return wrapper
 
@@ -124,81 +123,7 @@ class CondaEnvironment(MetaflowEnvironment):
             )
 
         def cache(storage, results, type_):
-            debug.conda_exec(
-                "Caching packages for %s environments %s"
-                % (type_, [result[0] for result in results])
-            )
-
-            def _path(url, local_path):
-                # Special handling for VCS packages
-                if url.startswith("git+"):
-                    base, _ = os.path.split(urlparse(url).path)
-                    _, file = os.path.split(local_path)
-                    prefix = url.split("@")[-1]
-                    return urlparse(url).netloc + os.path.join(
-                        unquote(base), prefix, file
-                    )
-                else:
-                    return urlparse(url).netloc + urlparse(url).path
-
-            local_packages = {
-                url: {
-                    # Path to package in datastore.
-                    "path": _path(
-                        url, local_path
-                    ),  # urlparse(url).netloc + urlparse(url).path,
-                    # Path to package on local disk.
-                    "local_path": local_path,
-                }
-                for result in results
-                for url, local_path in self.solvers[type_].metadata(*result).items()
-            }
-            dirty = set()
-            # Prune list of packages to cache.
-
-            _meta = copy.deepcopy(local_packages)
-            for id_, packages, _, _ in results:
-                for package in packages:
-                    if package.get("path") and not self._force_rebuild:
-                        # Cache only those packages that manifest is unaware of
-                        local_packages.pop(package["url"], None)
-                    else:
-                        package["path"] = _meta[package["url"]]["path"]
-                        dirty.add(id_)
-
-            list_of_path_and_filehandle = [
-                (
-                    package["path"],
-                    # Lazily fetch package from the interweb if needed.
-                    # TODO: Depending on the len_hint, the package might be downloaded from
-                    #       the interweb prematurely. save_bytes needs to be adjusted to handle
-                    #       this scenario.
-                    LazyOpen(
-                        package["local_path"],
-                        "rb",
-                        url,
-                    ),
-                )
-                for url, package in local_packages.items()
-            ]
-            debug.conda_exec(
-                "Caching %s new packages to the datastore for %s environment %s"
-                % (
-                    len(list_of_path_and_filehandle),
-                    type_,
-                    [result[0] for result in results],
-                )
-            )
-            storage.save_bytes(
-                list_of_path_and_filehandle,
-                len_hint=len(list_of_path_and_filehandle),
-                overwrite=self._force_rebuild,
-            )
-            for id_, packages, _, platform in results:
-                if id_ in dirty:
-                    self.write_to_environment_manifest([id_, platform, type_], packages)
-
-            debug.conda_exec("Finished caching packages.")
+            pass
 
         storage = None
         if self.datastore_type not in ["local"]:
@@ -253,8 +178,7 @@ class CondaEnvironment(MetaflowEnvironment):
                     pypi_env = pypi_envs.pop(result[0])
 
                     def pypi_solve(env):
-                        conda_create_future.result()  # Wait for conda create
-                        return solve(*env, "pypi")
+                        pass
 
                     pypi_solve_futures.append(executor.submit(pypi_solve, pypi_env))
                 else:
@@ -454,33 +378,11 @@ class CondaEnvironment(MetaflowEnvironment):
 
     @classmethod
     def get_client_info(cls, flow_name, metadata):
-        if cls._filecache is None:
-            from metaflow.client.filecache import FileCache
-
-            cls._filecache = FileCache()
-
-        info = metadata.get("code-package")
-        prefix = metadata.get("conda_env_prefix")
-        if info is None or prefix is None:
-            return {}
-        info = json.loads(info)
-        _, blobdata = cls._filecache.get_data(
-            info["ds_type"], flow_name, info["location"], info["sha"]
-        )
-        with tarfile.open(fileobj=BytesIO(blobdata), mode="r:gz") as tar:
-            manifest = tar.extractfile(MAGIC_FILE)
-            info = json.loads(manifest.read().decode("utf-8"))
-            return info[prefix.split("/")[2]][prefix.split("/")[1]]
+        pass
 
     def add_to_package(self):
         # Add manifest file to job package at the top level.
-        files = []
-        manifest = self.get_environment_manifest_path()
-        if os.path.exists(manifest):
-            files.append(
-                (manifest, os.path.basename(manifest), ContentType.OTHER_CONTENT)
-            )
-        return files
+        pass
 
     def bootstrap_commands(self, step_name, datastore_type):
         # Bootstrap conda and execution environment for step

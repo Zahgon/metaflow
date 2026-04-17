@@ -105,10 +105,7 @@ def common_runner_options(func):
         "for Metaflow's Runner API.",
     )
     @wraps(func)
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def write_file(file_path, content):
@@ -130,8 +127,7 @@ def config_callback(ctx, param, value):
 
     # Read decospecs options from the environment (METAFLOW_DEFAULT_DECOSPECS=...)
     # and merge them with the one provided as --with.
-    splits = DEFAULT_DECOSPECS.split()
-    return tuple(list(value) + splits)
+    pass
 
 
 def common_run_options(func):
@@ -176,10 +172,7 @@ def common_run_options(func):
         callback=config_callback,
     )
     @wraps(func)
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 @click.option(

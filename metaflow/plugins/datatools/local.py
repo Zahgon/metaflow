@@ -67,9 +67,7 @@ class LocalObject(object):
 
         Returns None if the key does not correspond to an actual object
         """
-        if self._path is None:
-            return None
-        return os.stat(self._path).st_size
+        pass
 
 
 class Local(object):

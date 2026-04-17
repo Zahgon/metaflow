@@ -368,35 +368,7 @@ def step(
 )
 @click.pass_obj
 def list(obj, run_id, user, my_runs):
-    flow_name, run_id, user = parse_cli_options(
-        obj.flow.name, run_id, user, my_runs, obj.echo
-    )
-    kube_client = KubernetesClient()
-    pods = kube_client.list(obj.flow.name, run_id, user)
-
-    def format_timestamp(timestamp=None):
-        if timestamp is None:
-            return "-"
-        return timestamp.strftime("%Y-%m-%d %H:%M:%S")
-
-    for pod in pods:
-        obj.echo(
-            "Run: *{run_id}* "
-            "Pod: *{pod_id}* "
-            "Started At: {startedAt} "
-            "Status: *{status}*".format(
-                run_id=pod.metadata.annotations.get(
-                    "metaflow/run_id",
-                    pod.metadata.labels.get("workflows.argoproj.io/workflow"),
-                ),
-                pod_id=pod.metadata.name,
-                startedAt=format_timestamp(pod.status.start_time),
-                status=pod.status.phase,
-            )
-        )
-
-    if not pods:
-        obj.echo("No active Kubernetes pods found.")
+    pass
 
 
 @kubernetes.command(

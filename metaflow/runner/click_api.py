@@ -137,14 +137,7 @@ def _method_sanity_check(
 
 
 def _cleanup_flow_parameters(cmd_obj: Union[click.Command, click.Group]):
-    if hasattr(cmd_obj, "original_params"):
-        cmd_obj.params = list(cmd_obj.original_params)
-
-    if isinstance(cmd_obj, click.Group):
-        for sub_cmd_name in cmd_obj.list_commands(None):
-            sub_cmd = cmd_obj.get_command(None, sub_cmd_name)
-            if sub_cmd:
-                _cleanup_flow_parameters(sub_cmd)
+    pass
 
 
 def _lazy_load_command(
@@ -156,26 +149,7 @@ def _lazy_load_command(
     # Context is not used in get_command so we can pass None. Since we pin click,
     # this won't change from under us.
 
-    if isinstance(flow_parameters, str):
-        # Resolve flow_parameters -- for start, this is a function which we
-        # need to call to figure out the actual parameters (may be changed by configs)
-        flow_parameters = getattr(_self, flow_parameters)()
-    cmd_obj = cli_collection.get_command(None, name)
-    if cmd_obj:
-        _cleanup_flow_parameters(cmd_obj)
-        if isinstance(cmd_obj, click.Group):
-            # TODO: possibly check for fake groups with cmd_obj.name in ["cli", "main"]
-            result = functools.partial(extract_group(cmd_obj, flow_parameters), _self)
-        elif isinstance(cmd_obj, click.Command):
-            result = functools.partial(extract_command(cmd_obj, flow_parameters), _self)
-        else:
-            raise RuntimeError(
-                "Cannot handle %s of type %s" % (cmd_obj.name, type(cmd_obj))
-            )
-        setattr(_self, name, result)
-        return result
-    else:
-        raise AttributeError()
+    pass
 
 
 def get_annotation(param: click.Parameter) -> TTuple[Type, bool]:
@@ -287,9 +261,7 @@ class MetaflowAPI(object):
 
     @property
     def parent(self):
-        if self._parent:
-            return self._parent
-        return None
+        pass
 
     @property
     def chain(self):
@@ -311,12 +283,7 @@ class MetaflowAPI(object):
 
         def getattr_wrapper(_self, name):
             # Functools.partial do not automatically bind self (no __get__)
-            with flow_context(flow_cls) as _:
-                # We also wrap this in the proper flow context because since commands
-                # are loaded lazily, we need the proper flow context to compute things
-                # like parameters. If we do not do this, the outer flow's context will
-                # be used.
-                return _self._internal_getattr(_self, name)
+            pass
 
         class_dict = {
             "__module__": "metaflow",
@@ -341,19 +308,7 @@ class MetaflowAPI(object):
         ) = extract_all_params(cli_collection)
 
         def _method(_self, *args, **kwargs):
-            method_params = _method_sanity_check(
-                possible_arg_params,
-                possible_opt_params,
-                annotations,
-                defaults,
-                **kwargs,
-            )
-            return to_return(
-                parent=None,
-                flow_cls=flow_cls,
-                config_input=config_input,
-                **method_params,
-            )
+            pass
 
         m = _method
         m.__name__ = cli_collection.name
@@ -415,131 +370,7 @@ class MetaflowAPI(object):
         return components
 
     def _compute_flow_parameters(self):
-        if (
-            self._flow_cls is None
-            or self._config_input is None
-            or self._parent is not None
-        ):
-            raise RuntimeError(
-                "Computing flow-level parameters for a non start API. "
-                "Please report to the Metaflow team."
-            )
-
-        if self._cached_computed_parameters is not None:
-            return self._cached_computed_parameters
-        self._cached_computed_parameters = []
-
-        config_options = None
-        if CLICK_API_PROCESS_CONFIG:
-            with flow_context(self._flow_cls) as _:
-                # We are going to resolve the configs first and then get the parameters.
-                # Note that configs may update/add parameters so the order is important
-                # Since part of the processing of configs happens by click, we need to
-                # "fake" it.
-
-                # Extract any config options as well as datastore and quiet options
-                method_params = self._chain[0][self._API_NAME]
-                opts = method_params["options"]
-                defaults = method_params["defaults"]
-
-                ds = opts.get("datastore", defaults["datastore"])
-                quiet = opts.get("quiet", defaults["quiet"])
-
-                # Order to find config or config_value:
-                # 1. Passed directly to the Click API
-                # 2. If not found, check if passed through an environment variable
-                # 3. If not found, use the default value
-                is_default = False
-                config_file = opts.get("config")
-                if config_file is None:
-                    # Check if it was set through an environment variable -- we
-                    # don't have click process them here so we need to "fake" it.
-                    env_config_file = os.environ.get("METAFLOW_FLOW_CONFIG")
-                    if env_config_file:
-                        # Convert dict items to list of tuples
-                        config_file = list(json.loads(env_config_file).items())
-                        is_default = False
-                    else:
-                        is_default = True
-                        config_file = defaults.get("config")
-
-                if config_file:
-                    config_file = dict(
-                        map(
-                            lambda x: (
-                                x[0],
-                                ConvertPath.convert_value(x[1], is_default),
-                            ),
-                            config_file,
-                        )
-                    )
-
-                is_default = False
-                config_value = opts.get("config-value")
-                if config_value is None:
-                    env_config_value = os.environ.get("METAFLOW_FLOW_CONFIG_VALUE")
-                    if env_config_value:
-                        # Parse environment variable using MultipleTuple logic
-                        loaded = json.loads(env_config_value)
-                        # Convert dict items to list of tuples with JSON-serialized values
-                        config_value = [
-                            (k, json.dumps(v) if not isinstance(v, str) else v)
-                            for k, v in loaded.items()
-                        ]
-                        is_default = False
-                    else:
-                        is_default = True
-                        config_value = defaults.get("config_value")
-
-                if config_value:
-                    config_value = dict(
-                        map(
-                            lambda x: (
-                                x[0],
-                                ConvertDictOrStr.convert_value(x[1], is_default),
-                            ),
-                            config_value,
-                        )
-                    )
-
-                if (config_file is None) ^ (config_value is None):
-                    # If we have one, we should have the other
-                    raise MetaflowException(
-                        "Options were not properly set -- this is an internal error."
-                    )
-
-                if config_file:
-                    # Process both configurations; the second one will return all the merged
-                    # configuration options properly processed.
-                    self._config_input.process_configs(
-                        self._flow_cls.__name__, "config", config_file, quiet, ds
-                    )
-                    config_options = self._config_input.process_configs(
-                        self._flow_cls.__name__, "config_value", config_value, quiet, ds
-                    )
-
-        # At this point, we are like in start() in cli.py -- we obtained the
-        # properly processed config_options which we can now use to process
-        # the config decorators (including StepMutator/FlowMutator)
-        # Note that if CLICK_API_PROCESS_CONFIG is False, we still do this because
-        # it will init all parameters (config_options will be None)
-        # We ignore any errors if we don't check the configs in the click API.
-
-        # Init all values in the flow mutators and then process them
-        for decorator in self._flow_cls._flow_state[FlowStateItems.FLOW_MUTATORS]:
-            decorator.external_init()
-
-        new_cls = self._flow_cls._process_config_decorators(
-            config_options, process_configs=CLICK_API_PROCESS_CONFIG
-        )
-        if new_cls:
-            self._flow_cls = new_cls
-
-        for _, param in self._flow_cls._get_parameters():
-            if param.IS_CONFIG_PARAMETER:
-                continue
-            self._cached_computed_parameters.append(param)
-        return self._cached_computed_parameters
+        pass
 
 
 def extract_all_params(cmd_obj: Union[click.Command, click.Group]):
@@ -579,79 +410,13 @@ def extract_all_params(cmd_obj: Union[click.Command, click.Group]):
 
 
 def extract_group(cmd_obj: click.Group, flow_parameters: List[Parameter]) -> Callable:
-    class_dict = {"__module__": "metaflow", "_API_NAME": cmd_obj.name}
-    for _, sub_cmd_obj in cmd_obj.commands.items():
-        if isinstance(sub_cmd_obj, click.Group):
-            # recursion
-            class_dict[sub_cmd_obj.name] = extract_group(sub_cmd_obj, flow_parameters)
-        elif isinstance(sub_cmd_obj, click.Command):
-            class_dict[sub_cmd_obj.name] = extract_command(sub_cmd_obj, flow_parameters)
-        else:
-            raise RuntimeError(
-                "Cannot handle %s of type %s" % (sub_cmd_obj.name, type(sub_cmd_obj))
-            )
-
-    resulting_class = type(cmd_obj.name, (MetaflowAPI,), class_dict)
-    resulting_class.__name__ = cmd_obj.name
-
-    (
-        params_sigs,
-        possible_arg_params,
-        possible_opt_params,
-        annotations,
-        defaults,
-    ) = extract_all_params(cmd_obj)
-
-    def _method(_self, *args, **kwargs):
-        method_params = _method_sanity_check(
-            possible_arg_params, possible_opt_params, annotations, defaults, **kwargs
-        )
-        return resulting_class(parent=_self, flow_cls=None, **method_params)
-
-    m = _method
-    m.__name__ = cmd_obj.name
-    m.__doc__ = getattr(cmd_obj, "help", None)
-    m.__signature__ = inspect.signature(_method).replace(
-        parameters=params_sigs.values()
-    )
-    m.__annotations__ = annotations
-    m.__defaults__ = tuple(defaults.values())
-
-    return m
+    pass
 
 
 def extract_command(
     cmd_obj: click.Command, flow_parameters: List[Parameter]
 ) -> Callable:
-    if getattr(cmd_obj, "has_flow_params", False):
-        for p in flow_parameters[::-1]:
-            cmd_obj.params.insert(0, click.Option(("--" + p.name,), **p.kwargs))
-
-    (
-        params_sigs,
-        possible_arg_params,
-        possible_opt_params,
-        annotations,
-        defaults,
-    ) = extract_all_params(cmd_obj)
-
-    def _method(_self, *args, **kwargs):
-        method_params = _method_sanity_check(
-            possible_arg_params, possible_opt_params, annotations, defaults, **kwargs
-        )
-        _self._chain.append({cmd_obj.name: method_params})
-        return _self.execute()
-
-    m = _method
-    m.__name__ = cmd_obj.name
-    m.__doc__ = getattr(cmd_obj, "help", None)
-    m.__signature__ = inspect.signature(_method).replace(
-        parameters=params_sigs.values()
-    )
-    m.__annotations__ = annotations
-    m.__defaults__ = tuple(defaults.values())
-
-    return m
+    pass
 
 
 if __name__ == "__main__":

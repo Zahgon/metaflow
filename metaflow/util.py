@@ -65,10 +65,7 @@ class TempDir(object):
 def cached_property(getter):
     @wraps(getter)
     def exec_once(self):
-        saved_name = "__%s" % getter.__name__
-        if not hasattr(self, saved_name):
-            setattr(self, saved_name, getter(self))
-        return getattr(self, saved_name)
+        pass
 
     return property(exec_once)
 
@@ -332,23 +329,7 @@ def get_object_package_version(obj):
     Return the top level package name and package version that defines the
     class of the given object.
     """
-    try:
-        module_name = obj.__class__.__module__
-
-        if "." in module_name:
-            top_package_name = module_name.split(".")[0]
-        else:
-            top_package_name = module_name
-
-    except AttributeError:
-        return None, None
-
-    try:
-        top_package_version = sys.modules[top_package_name].__version__
-        return top_package_name, top_package_version
-
-    except AttributeError:
-        return top_package_name, None
+    pass
 
 
 def compress_list(lst, separator=",", rangedelim=":", zlibmarker="!", zlibmin=500):

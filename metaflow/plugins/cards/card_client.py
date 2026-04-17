@@ -107,7 +107,7 @@ class Card:
         Optional[str]
             ID of the card
         """
-        return self._card_id
+        pass
 
     def __str__(self):
         return "<Card at '%s'>" % self._path
@@ -119,27 +119,10 @@ class Card:
         This call uses Python's built-in [`webbrowser`](https://docs.python.org/3/library/webbrowser.html)
         module to open the card.
         """
-        import webbrowser
-
-        self._temp_file = tempfile.NamedTemporaryFile(suffix=".html")
-        html = self.get()
-        self._temp_file.write(html.encode())
-        self._temp_file.seek(0)
-        url = "file://" + os.path.abspath(self._temp_file.name)
-        webbrowser.open(url)
+        pass
 
     def _repr_html_(self):
-        main_html = []
-        container_id = uuid.uuid4()
-        main_html.append(
-            "<script type='text/javascript'>var mfContainerId = '%s';</script>"
-            % container_id
-        )
-        main_html.append(
-            "<div class='embed' data-container='%s'>%s</div>"
-            % (container_id, self.get())
-        )
-        return "\n".join(main_html)
+        pass
 
 
 class CardContainer:
@@ -202,23 +185,10 @@ class CardContainer:
         )
 
     def _make_heading(self, type):
-        return "<h1>Displaying Card Of Type : %s</h1>" % type.title()
+        pass
 
     def _repr_html_(self):
-        main_html = []
-        for idx, _ in enumerate(self._card_paths):
-            card = self._get_card(idx)
-            main_html.append(self._make_heading(card.type))
-            container_id = uuid.uuid4()
-            main_html.append(
-                "<script type='text/javascript'>var mfContainerId = '%s';</script>"
-                % container_id
-            )
-            main_html.append(
-                "<div class='embed' data-container='%s'>%s</div>"
-                % (container_id, card.get())
-            )
-        return "\n".join(main_html)
+        pass
 
 
 def get_cards(

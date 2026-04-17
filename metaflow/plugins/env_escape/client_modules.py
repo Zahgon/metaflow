@@ -12,7 +12,7 @@ from .utils import get_canonical_name
 
 
 def _clean_client(client):
-    client.cleanup()
+    pass
 
 
 class _WrappedModule(object):
@@ -172,15 +172,7 @@ class ModuleImporter(object):
 
     def create_module(self, spec):
         # Return the pre-created wrapped module for this spec
-        self._initialize_client()
-
-        fullname = spec.name
-        canonical_fullname = get_canonical_name(fullname, self._aliases)
-        # Modules are created canonically but we need to handle any of the aliases.
-        wrapped_module = self._handled_modules.get(canonical_fullname)
-        if wrapped_module is None:
-            raise ImportError(f"No module named '{fullname}'")
-        return wrapped_module
+        pass
 
     def exec_module(self, module):
         # No initialization needed since the wrapped module returned by
@@ -188,61 +180,7 @@ class ModuleImporter(object):
         pass
 
     def _initialize_client(self):
-        if self._client is not None:
-            return
-
-        # We initialize a client and query the modules we handle
-        # The max_pickle_version is the pickle version that the server (so
-        # the underlying interpreter we call into) supports; we determine
-        # what version the current environment support and take the minimum
-        # of those two
-        max_pickle_version = min(self._max_pickle_version, pickle.HIGHEST_PROTOCOL)
-
-        self._client = Client(
-            self._module_prefixes,
-            self._python_executable,
-            self._pythonpath,
-            max_pickle_version,
-            self._config_dir,
-        )
-        atexit.register(_clean_client, self._client)
-
-        # Get information about overrides and what the server knows about
-        exports = self._client.get_exports()
-
-        prefixes = set()
-        export_classes = exports.get("classes", [])
-        export_functions = exports.get("functions", [])
-        export_values = exports.get("values", [])
-        export_exceptions = exports.get("exceptions", [])
-        self._aliases = exports.get("aliases", {})
-        for name in itertools.chain(
-            export_classes,
-            export_functions,
-            export_values,
-            (e[0] for e in export_exceptions),
-        ):
-            splits = name.rsplit(".", 1)
-            prefixes.add(splits[0])
-        # We will make sure that we create modules even for "empty" prefixes
-        # because packages are always loaded hierarchically so if we have
-        # something in `a.b.c` but nothing directly in `a`, we still need to
-        # create a module named `a`. There is probably a better way of doing this
-        all_prefixes = list(prefixes)
-        for prefix in all_prefixes:
-            parts = prefix.split(".")
-            cur = parts[0]
-            for i in range(1, len(parts)):
-                prefixes.add(cur)
-                cur = ".".join([cur, parts[i]])
-
-        # We now know all the modules that we can handle. We update
-        # handled_module and return the module if we have it or raise ImportError
-        self._handled_modules = {}
-        for prefix in prefixes:
-            self._handled_modules[prefix] = _WrappedModule(
-                self, prefix, exports, self._client
-            )
+        pass
 
 
 def create_modules(python_executable, pythonpath, max_pickle_version, path, prefixes):

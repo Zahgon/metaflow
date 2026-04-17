@@ -45,25 +45,4 @@ def spot_metadata():
 )
 @click.pass_obj
 def record(obj, run_id, step_name, task_id, termination_notice_time, tags=None):
-    validate_tags(tags)
-
-    tag_list = list(tags) if tags else []
-
-    entries = [
-        MetaDatum(
-            field="spot-termination-received-at",
-            value=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            type="spot-termination-received-at",
-            tags=tag_list,
-        ),
-        MetaDatum(
-            field="spot-termination-time",
-            value=termination_notice_time,
-            type="spot-termination-time",
-            tags=tag_list,
-        ),
-    ]
-
-    obj.metadata.register_metadata(
-        run_id=run_id, step_name=step_name, task_id=task_id, metadata=entries
-    )
+    pass

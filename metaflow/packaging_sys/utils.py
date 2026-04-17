@@ -39,12 +39,7 @@ def suffix_filter(suffixes: List[str]) -> Callable[[str], bool]:
     suffixes = [s.lower() for s in suffixes]
 
     def _filter(fname: str) -> bool:
-        fname = fname.lower()
-        return (
-            suffixes is None
-            or (fname[0] == "." and fname in suffixes)
-            or (fname[0] != "." and any(fname.endswith(suffix) for suffix in suffixes))
-        )
+        pass
 
     return _filter
 

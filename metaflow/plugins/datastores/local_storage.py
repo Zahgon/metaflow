@@ -70,15 +70,7 @@ class LocalStorage(DataStoreStorage):
         return results
 
     def info_file(self, path):
-        file_exists = self.is_file([path])[0]
-        if file_exists:
-            full_meta_path = "%s_meta" % self.full_uri(path)
-            try:
-                with open(full_meta_path, "r") as f:
-                    return True, json.load(f)
-            except OSError:
-                return True, None
-        return False, None
+        pass
 
     def size_file(self, path):
         file_exists = self.is_file([path])[0]

@@ -31,11 +31,11 @@ class S3Tail(object):
 
     @property
     def bytes_read(self):
-        return self._pos
+        pass
 
     @property
     def tail(self):
-        return self._tail
+        pass
 
     def __iter__(self):
         buf = self._fill_buf()
@@ -49,38 +49,7 @@ class S3Tail(object):
 
     @aws_retry
     def _make_range_request(self):
-        try:
-            return self.s3.get_object(
-                Bucket=self._bucket, Key=self._key, Range="bytes=%d-" % self._pos
-            )
-        except self.ClientError as err:
-            code = err.response["Error"]["Code"]
-            # NOTE we deliberately regard NoSuchKey as an ignorable error.
-            # We assume that the file just hasn't appeared in S3 yet.
-            # Some S3 compatible storage systems like Dell EMC-ECS return 416 in-lieu
-            # of InvalidRange - https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/docu95766.pdf
-            if code in ("InvalidRange", "NoSuchKey", "416"):
-                return None
-            else:
-                raise
+        pass
 
     def _fill_buf(self):
-        resp = self._make_range_request()
-        if resp is None:
-            return None
-        code = str(resp["ResponseMetadata"]["HTTPStatusCode"])
-        if code[0] == "2":
-            data = resp["Body"].read()
-            if data:
-                buf = BytesIO(self._tail + data)
-                self._pos += len(data)
-                self._tail = b""
-                return buf
-            else:
-                return None
-        elif code[0] == "5":
-            return None
-        else:
-            raise Exception(
-                "Retrieving %s/%s failed: %s" % (self._bucket, self._key, code)
-            )
+        pass

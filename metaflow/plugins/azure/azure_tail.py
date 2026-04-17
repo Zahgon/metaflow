@@ -48,34 +48,10 @@ class AzureTail(object):
                     break
 
     def _make_range_request(self):
-        try:
-            # Yes we read to the end... memory blow up is possible. We can improve by specifying length param
-            return self._blob_client.download_blob(offset=self._pos).readall()
-        except ResourceNotFoundError:
-            # Maybe the log hasn't been uploaded yet, but will be soon.
-            return None
-        except HttpResponseError as e:
-            # be silent on range errors - it means log did not advance
-            if e.status_code != 416:
-                print(
-                    "Failed to tail log from step (status code = %d)" % (e.status_code,)
-                )
-            return None
-        except Exception as e:
-            print("Failed to tail log from step (%s)" % type(e))
-            return None
+        pass
 
     def _fill_buf(self):
-        data = self._make_range_request()
-        if data is None:
-            return None
-        if data:
-            buf = BytesIO(self._tail + data)
-            self._pos += len(data)
-            self._tail = b""
-            return buf
-        else:
-            return None
+        pass
 
 
 if __name__ == "__main__":

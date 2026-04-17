@@ -18,7 +18,7 @@ def pass_context(f):
     """
 
     def new_func(*args, **kwargs):
-        return f(get_current_context(), *args, **kwargs)
+        pass
 
     return update_wrapper(new_func, f)
 
@@ -30,7 +30,7 @@ def pass_obj(f):
     """
 
     def new_func(*args, **kwargs):
-        return f(get_current_context().obj, *args, **kwargs)
+        pass
 
     return update_wrapper(new_func, f)
 
@@ -59,20 +59,7 @@ def make_pass_decorator(object_type, ensure=False):
     """
 
     def decorator(f):
-        def new_func(*args, **kwargs):
-            ctx = get_current_context()
-            if ensure:
-                obj = ctx.ensure_object(object_type)
-            else:
-                obj = ctx.find_object(object_type)
-            if obj is None:
-                raise RuntimeError(
-                    "Managed to invoke callback without a context"
-                    " object of type '{}' existing".format(object_type.__name__)
-                )
-            return ctx.invoke(f, obj, *args, **kwargs)
-
-        return update_wrapper(new_func, f)
+        pass
 
     return decorator
 
@@ -127,9 +114,7 @@ def command(name=None, cls=None, **attrs):
         cls = Command
 
     def decorator(f):
-        cmd = _make_command(f, name, attrs, cls)
-        cmd.__doc__ = f.__doc__
-        return cmd
+        pass
 
     return decorator
 
@@ -164,9 +149,7 @@ def argument(*param_decls, **attrs):
     """
 
     def decorator(f):
-        ArgumentClass = attrs.pop("cls", Argument)
-        _param_memo(f, ArgumentClass(param_decls, **attrs))
-        return f
+        pass
 
     return decorator
 
@@ -184,13 +167,7 @@ def option(*param_decls, **attrs):
 
     def decorator(f):
         # Issue 926, copy attrs, so pre-defined options can re-use the same cls=
-        option_attrs = attrs.copy()
-
-        if "help" in option_attrs:
-            option_attrs["help"] = inspect.cleandoc(option_attrs["help"])
-        OptionClass = option_attrs.pop("cls", Option)
-        _param_memo(f, OptionClass(param_decls, **option_attrs))
-        return f
+        pass
 
     return decorator
 
@@ -214,16 +191,7 @@ def confirmation_option(*param_decls, **attrs):
     """
 
     def decorator(f):
-        def callback(ctx, param, value):
-            if not value:
-                ctx.abort()
-
-        attrs.setdefault("is_flag", True)
-        attrs.setdefault("callback", callback)
-        attrs.setdefault("expose_value", False)
-        attrs.setdefault("prompt", "Do you want to continue?")
-        attrs.setdefault("help", "Confirm the action without prompting.")
-        return option(*(param_decls or ("--yes",)), **attrs)(f)
+        pass
 
     return decorator
 
@@ -242,10 +210,7 @@ def password_option(*param_decls, **attrs):
     """
 
     def decorator(f):
-        attrs.setdefault("prompt", True)
-        attrs.setdefault("confirmation_prompt", True)
-        attrs.setdefault("hide_input", True)
-        return option(*(param_decls or ("--password",)), **attrs)(f)
+        pass
 
     return decorator
 
@@ -269,39 +234,7 @@ def version_option(version=None, *param_decls, **attrs):
             module = ""
 
     def decorator(f):
-        prog_name = attrs.pop("prog_name", None)
-        message = attrs.pop("message", "%(prog)s, version %(version)s")
-
-        def callback(ctx, param, value):
-            if not value or ctx.resilient_parsing:
-                return
-            prog = prog_name
-            if prog is None:
-                prog = ctx.find_root().info_name
-            ver = version
-            if ver is None:
-                try:
-                    import pkg_resources
-                except ImportError:
-                    pass
-                else:
-                    for dist in pkg_resources.working_set:
-                        scripts = dist.get_entry_map().get("console_scripts") or {}
-                        for _, entry_point in iteritems(scripts):
-                            if entry_point.module_name == module:
-                                ver = dist.version
-                                break
-                if ver is None:
-                    raise RuntimeError("Could not determine version")
-            echo(message % {"prog": prog, "version": ver}, color=ctx.color)
-            ctx.exit()
-
-        attrs.setdefault("is_flag", True)
-        attrs.setdefault("expose_value", False)
-        attrs.setdefault("is_eager", True)
-        attrs.setdefault("help", "Show the version and exit.")
-        attrs["callback"] = callback
-        return option(*(param_decls or ("--version",)), **attrs)(f)
+        pass
 
     return decorator
 
@@ -318,16 +251,6 @@ def help_option(*param_decls, **attrs):
     """
 
     def decorator(f):
-        def callback(ctx, param, value):
-            if value and not ctx.resilient_parsing:
-                echo(ctx.get_help(), color=ctx.color)
-                ctx.exit()
-
-        attrs.setdefault("is_flag", True)
-        attrs.setdefault("expose_value", False)
-        attrs.setdefault("help", "Show this message and exit.")
-        attrs.setdefault("is_eager", True)
-        attrs["callback"] = callback
-        return option(*(param_decls or ("--help",)), **attrs)(f)
+        pass
 
     return decorator

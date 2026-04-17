@@ -43,8 +43,7 @@ def check_azure_deps(func):
     """
 
     def _inner_func(*args, **kwargs):
-        _check_and_init_azure_deps()
-        return func(*args, **kwargs)
+        pass
 
     return _inner_func
 
@@ -131,10 +130,7 @@ def handle_exceptions(func):
     """This is a decorator leveraging the logic from process_exception()"""
 
     def _inner_func(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        except Exception as e:
-            process_exception(e)
+        pass
 
     return _inner_func
 

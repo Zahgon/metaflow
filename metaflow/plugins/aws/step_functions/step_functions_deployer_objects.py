@@ -110,13 +110,7 @@ class StepFunctionsDeployedFlow(DeployedFlow):
         str, optional
             The production token, None if it cannot be retrieved.
         """
-        try:
-            _, production_token = StepFunctions.get_existing_deployment(
-                self.deployer.name
-            )
-            return production_token
-        except TypeError:
-            return None
+        pass
 
     def list_runs(
         self, states: Optional[List[str]] = None
@@ -141,39 +135,7 @@ class StepFunctionsDeployedFlow(DeployedFlow):
         ValueError
             If any of the provided states are invalid or if there are duplicate states.
         """
-        VALID_STATES = {"RUNNING", "SUCCEEDED", "FAILED", "TIMED_OUT", "ABORTED"}
-
-        if states is None:
-            states = []
-
-        unique_states = set(states)
-        if not unique_states.issubset(VALID_STATES):
-            invalid_states = unique_states - VALID_STATES
-            raise ValueError(
-                f"Invalid states found: {invalid_states}. Valid states are: {VALID_STATES}"
-            )
-
-        if len(states) != len(unique_states):
-            raise ValueError("Duplicate states are not allowed")
-
-        triggered_runs = []
-        executions = StepFunctions.list(self.deployer.name, states)
-
-        for e in executions:
-            run_id = "sfn-%s" % e["name"]
-            tr = StepFunctionsTriggeredRun(
-                deployer=self.deployer,
-                content=json.dumps(
-                    {
-                        "metadata": self.deployer.metadata,
-                        "pathspec": "/".join((self.deployer.flow_name, run_id)),
-                        "name": run_id,
-                    }
-                ),
-            )
-            triggered_runs.append(tr)
-
-        return triggered_runs
+        pass
 
     def delete(self, **kwargs) -> bool:
         """

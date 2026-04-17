@@ -39,7 +39,7 @@ class EchoingStdin(object):
         return self._echo(self._input.readline(n))
 
     def readlines(self):
-        return [self._echo(x) for x in self._input.readlines()]
+        pass
 
     def __iter__(self):
         return iter(self._echo(x) for x in self._input)
@@ -89,23 +89,17 @@ class Result(object):
     @property
     def output(self):
         """The (standard) output as unicode string."""
-        return self.stdout
+        pass
 
     @property
     def stdout(self):
         """The standard output as unicode string."""
-        return self.stdout_bytes.decode(self.runner.charset, "replace").replace(
-            "\r\n", "\n"
-        )
+        pass
 
     @property
     def stderr(self):
         """The standard error as unicode string."""
-        if self.stderr_bytes is None:
-            raise ValueError("stderr not separately captured")
-        return self.stderr_bytes.decode(self.runner.charset, "replace").replace(
-            "\r\n", "\n"
-        )
+        pass
 
     def __repr__(self):
         return "<{} {}>".format(
@@ -208,23 +202,13 @@ class CliRunner(object):
         sys.stdin = input
 
         def visible_input(prompt=None):
-            sys.stdout.write(prompt or "")
-            val = input.readline().rstrip("\r\n")
-            sys.stdout.write("{}\n".format(val))
-            sys.stdout.flush()
-            return val
+            pass
 
         def hidden_input(prompt=None):
-            sys.stdout.write("{}\n".format(prompt or ""))
-            sys.stdout.flush()
-            return input.readline().rstrip("\r\n")
+            pass
 
         def _getchar(echo):
-            char = sys.stdin.read(1)
-            if echo:
-                sys.stdout.write(char)
-                sys.stdout.flush()
-            return char
+            pass
 
         default_color = color
 
@@ -369,14 +353,4 @@ class CliRunner(object):
         """A context manager that creates a temporary folder and changes
         the current working directory to it for isolated filesystem tests.
         """
-        cwd = os.getcwd()
-        t = tempfile.mkdtemp()
-        os.chdir(t)
-        try:
-            yield t
-        finally:
-            os.chdir(cwd)
-            try:
-                shutil.rmtree(t)
-            except (OSError, IOError):  # noqa: B014
-                pass
+        pass

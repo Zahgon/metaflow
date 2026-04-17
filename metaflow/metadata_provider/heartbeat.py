@@ -41,20 +41,7 @@ class MetadataHeartBeat(object):
         return cls
 
     def _ping(self):
-        retry_counter = 0
-        while True:
-            try:
-                frequency_secs = self._heartbeat()
-
-                if frequency_secs is None or frequency_secs <= 0:
-                    frequency_secs = self.default_frequency_secs
-
-                time.sleep(frequency_secs)
-                retry_counter = 0
-            except HeartBeatException as e:
-                print(e)
-                retry_counter = retry_counter + 1
-                time.sleep(1.5**retry_counter)
+        pass
 
     def _heartbeat(self):
         if self.hb_url is not None:

@@ -674,7 +674,7 @@ class Tuple(CompositeParamType):
 
     @property
     def arity(self):
-        return len(self.types)
+        pass
 
     def convert(self, value, param, ctx):
         if len(value) != len(self.types):

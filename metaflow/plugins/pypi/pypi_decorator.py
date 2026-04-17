@@ -106,7 +106,7 @@ class PyPIStepDecorator(StepDecorator):
         environment.set_local_root(LocalStorage.get_datastore_root_from_config(logger))
 
     def is_attribute_user_defined(self, name):
-        return name in self._attributes_with_user_values
+        pass
 
 
 class PyPIFlowDecorator(FlowDecorator):

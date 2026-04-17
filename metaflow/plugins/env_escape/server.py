@@ -385,7 +385,7 @@ class Server(object):
         self._channel.send({FIELD_MSGTYPE: reply_type, FIELD_CONTENT: content})
 
     def can_pickle(self, obj):
-        return self._class_types_to_names.get(type(obj)) is not None
+        pass
 
     def pickle_object(self, obj):
         # This function is called to pickle obj to be transferred to the client
@@ -422,129 +422,62 @@ class Server(object):
         return result, aliases
 
     def _handle_getattr(self, target, name):
-        override_mapping = self._getattr_overrides.get(type(target))
-        if override_mapping:
-            override_func = override_mapping.get(name)
-            if override_func:
-                return override_func(target, name)
-        return getattr(target, name)
+        pass
 
     def _handle_setattr(self, target, name, value):
-        override_mapping = self._setattr_overrides.get(type(target))
-        if override_mapping:
-            override_func = override_mapping.get(name)
-            if override_func:
-                return override_func(target, name, value)
-        return setattr(target, name, value)
+        pass
 
     def _handle_delattr(self, target, name):
-        delattr(target, name)
+        pass
 
     def _handle_call(self, target, *args, **kwargs):
-        return self._handle_callattr(target, "__call__", *args, **kwargs)
+        pass
 
     def _handle_callattr(self, target, name, *args, **kwargs):
-        attr = getattr(target, name)
-        override_mapping = self._overrides.get(type(target))
-        if override_mapping:
-            override_func = override_mapping.get(name)
-            if override_func:
-                return override_func(target, attr, *args, **kwargs)
-        return attr(*args, **kwargs)
+        pass
 
     def _handle_repr(self, target):
-        return repr(target)
+        pass
 
     def _handle_str(self, target):
-        return str(target)
+        pass
 
     def _handle_hash(self, target):
-        return hash(target)
+        pass
 
     def _handle_pickle(self, target, proto):
-        effective_protocol = min(self._max_pickle_version, proto)
-        return pickle.dumps(target, protocol=effective_protocol)
+        pass
 
     def _handle_del(self, target):
-        del target
+        pass
 
     def _handle_getmethods(self, target, class_name):
-        class_type = self._known_classes.get(class_name)
-        if class_type is None:
-            class_type = self._proxied_types.get(class_name)
-        if class_type is None:
-            raise ValueError("Unknown class %s" % class_name)
-        return get_methods(class_type)
+        pass
 
     def _handle_dir(self, target):
-        return dir(target)
+        pass
 
     def _handle_callfunc(self, target, name, *args, **kwargs):
-        func_to_call = self._known_funcs.get(name)
-        if func_to_call is None:
-            raise ValueError("Unknown function %s" % name)
-        return func_to_call(*args, **kwargs)
+        pass
 
     def _handle_callonclass(self, target, class_name, name, is_static, *args, **kwargs):
-        class_type = self._known_classes.get(class_name)
-        if class_type is None:
-            raise ValueError("Unknown class for static/class method %s" % class_name)
-        attr = getattr(class_type, name)
-        override_mapping = self._overrides.get(class_type)
-        if override_mapping:
-            override_func = override_mapping.get(name)
-            if override_func:
-                if is_static:
-                    return override_func(attr, *args, **kwargs)
-                else:
-                    return override_func(class_type, attr, *args, **kwargs)
-        return attr(*args, **kwargs)
+        pass
 
     def _handle_getval(self, target, name):
-        if name in self._known_vals:
-            return self._known_vals[name]
-        else:
-            raise ValueError("Unknown value %s" % name)
+        pass
 
     def _handle_setval(self, target, name, value):
-        if name in self._known_vals:
-            self._known_vals[name] = value
+        pass
 
     def _handle_init(self, target, class_name, *args, **kwargs):
-        class_type = self._known_classes.get(class_name)
-        if class_type is None:
-            raise ValueError("Unknown class %s" % class_name)
-        # Check if __init__ is overridden
-        override_mapping = self._overrides.get(class_type)
-        if override_mapping:
-            override_func = override_mapping.get("__init__")
-            if override_func:
-                return override_func(None, class_type, *args, **kwargs)
-        return class_type(*args, **kwargs)
+        pass
 
     def _handle_subclasscheck(self, target, class_name, otherclass_name, reverse=False):
-        class_type = self._known_classes.get(class_name)
-        if class_type is None:
-            raise ValueError("Unknown class %s" % class_name)
-        try:
-            sub_module, sub_name = otherclass_name.rsplit(".", 1)
-            __import__(sub_module, None, None, "*")
-        except Exception:
-            sub_module = None
-        if sub_module is None:
-            return False
-        if reverse:
-            return issubclass(class_type, getattr(sys.modules[sub_module], sub_name))
-        return issubclass(getattr(sys.modules[sub_module], sub_name), class_type)
+        pass
 
     def _handle_getclassattr(self, target, class_name, attr_name):
         # Handle class-level attribute access like EnumClass.MEMBER
-        class_type = self._known_classes.get(class_name)
-        if class_type is None:
-            class_type = self._proxied_types.get(class_name)
-        if class_type is None:
-            raise ValueError("Unknown class %s" % class_name)
-        return getattr(class_type, attr_name)
+        pass
 
 
 if __name__ == "__main__":

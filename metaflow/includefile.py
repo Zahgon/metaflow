@@ -67,21 +67,12 @@ class IncludedFile(object):
 
     @property
     def descriptor(self):
-        return self._descriptor
+        pass
 
     @property
     # @tracefunc
     def size(self):
-        if self._cached_size is not None:
-            return self._cached_size
-        handler = UPLOADERS.get(self.descriptor.get("type", None), None)
-        if handler is None:
-            raise MetaflowException(
-                "Could not interpret size of IncludedFile: %s"
-                % json.dumps(self.descriptor)
-            )
-        self._cached_size = handler.size(self._descriptor)
-        return self._cached_size
+        pass
 
     # @tracefunc
     def decode(self, name, var_type="Artifact"):
@@ -204,19 +195,7 @@ class FilePathClass(click.ParamType):
             )
 
             def _delayed_eval_func(ctx=lambda_ctx, return_str=False):
-                incl_file = IncludedFile(
-                    CURRENT_UPLOADER.store(
-                        ctx.flow_name,
-                        ctx.path,
-                        ctx.is_text,
-                        ctx.encoding,
-                        _dict_dataclients[ctx.handler_type],
-                        ctx.echo,
-                    )
-                )
-                if return_str:
-                    return json.dumps(incl_file.descriptor)
-                return incl_file
+                pass
 
             return DelayedEvaluationParameter(
                 ctx.parameter_name,
@@ -365,20 +344,7 @@ class IncludeFile(Parameter):
         # NOTE: If changing name of this function, check comments that refer to it to
         # update it.
         def do_eval(ctx, deploy_time):
-            if isinstance(default_path, DeployTimeField):
-                d = default_path(deploy_time=deploy_time)
-            else:
-                d = default_path
-            if deploy_time:
-                fp = FilePathClass(is_text, encoding)
-                val = fp.convert(d, None, ctx)
-                if isinstance(val, DelayedEvaluationParameter):
-                    val = val()
-                # At this point this is an IncludedFile, but we need to make it
-                # into a string so that it can be properly saved.
-                return json.dumps(val.descriptor)
-            else:
-                return d
+            pass
 
         return do_eval
 
@@ -430,13 +396,7 @@ class UploaderV1:
     @classmethod
     def size(cls, descriptor):
         # We never have the size so we look it up
-        url = descriptor["url"]
-        handler = cls._get_handler(url)
-        with handler() as client:
-            obj = client.info(url, return_missing=True)
-            if obj.exists:
-                return obj.size
-        raise FileNotFoundError("File at '%s' does not exist" % url)
+        pass
 
     @classmethod
     def load(cls, descriptor):
@@ -502,20 +462,7 @@ class UploaderV2:
 
     @classmethod
     def size(cls, descriptor):
-        if descriptor["sub-type"] == "uploaded":
-            return descriptor["size"]
-        else:
-            # This was a file that was external, so we get information on it
-            url = descriptor["url"]
-            handler = cls._get_handler(url)
-            with handler() as client:
-                obj = client.info(url, return_missing=True)
-                if obj.exists:
-                    return obj.size
-            raise FileNotFoundError(
-                "%s file at '%s' does not exist"
-                % (descriptor["sub-type"].capitalize(), url)
-            )
+        pass
 
     @classmethod
     def load(cls, descriptor):

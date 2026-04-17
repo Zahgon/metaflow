@@ -73,25 +73,7 @@ class MetaflowPackage(object):
             self._suffixes = None
 
         def _module_selector(m) -> bool:
-            from ..user_decorators.user_flow_decorator import FlowMutatorMeta
-            from ..user_decorators.user_step_decorator import UserStepDecoratorMeta
-
-            # Be very defensive here to filter modules in case there are
-            # some badly behaved modules that have weird values for
-            # METAFLOW_PACKAGE_POLICY for example.
-            try:
-                if (
-                    m.__name__ in FlowMutatorMeta._import_modules
-                    or m.__name__ in UserStepDecoratorMeta._import_modules
-                    or (
-                        hasattr(m, "METAFLOW_PACKAGE_POLICY")
-                        and m.METAFLOW_PACKAGE_POLICY == "include"
-                    )
-                ):
-                    return True
-                return False
-            except:
-                return False
+            pass
 
         if mfcontent is None:
             self._mfcontent = MetaflowCodeContentV1(criteria=_module_selector)
@@ -186,13 +168,7 @@ class MetaflowPackage(object):
 
     @property
     def package_metadata(self):
-        return json.dumps(
-            {
-                "version": 0,
-                "archive_format": self._backend.backend_type(),
-                "mfcontent_version": self._mfcontent.get_package_version(),
-            }
-        )
+        pass
 
     @classmethod
     def get_backend(cls, pkg_metadata: str) -> PackagingBackend:
@@ -336,9 +312,7 @@ class MetaflowPackage(object):
         Optional[Dict[str, str]]
             The config of the package if it exists, None otherwise.
         """
-        backend = cls.get_backend(pkg_metadata)
-        with backend.cls_open(archive) as opened_archive:
-            return MetaflowCodeContent.get_archive_config(opened_archive, backend)
+        pass
 
     @classmethod
     def cls_extract_into(
@@ -435,28 +409,7 @@ class MetaflowPackage(object):
         Optional[bytes]
             The content of the file. If the file is not found, None is returned.
         """
-        # Wait for at least the blob to be formed
-        _ = self.blob_with_timeout(timeout=timeout)
-        if content_type == ContentType.USER_CONTENT:
-            for path, arcname in self.user_tuples():
-                if name == arcname:
-                    return open(path, "rb").read()
-            return None
-        elif content_type in (
-            ContentType.CODE_CONTENT,
-            ContentType.MODULE_CONTENT,
-            ContentType.OTHER_CONTENT,
-        ):
-            mangled_name = self._mfcontent.get_archive_filename(name, content_type)
-            for path_or_bytes, arcname in self._mfcontent.contents(content_type):
-                if mangled_name == arcname:
-                    if isinstance(path_or_bytes, bytes):
-                        # In case this is generated content like an INFO file
-                        return path_or_bytes
-                    # Otherwise, it is a file path
-                    return open(path_or_bytes, "rb").read()
-            return None
-        raise ValueError(f"Unknown content type: {content_type}")
+        pass
 
     def extract_into(
         self,
@@ -528,156 +481,17 @@ class MetaflowPackage(object):
         return f"{size_in_bytes:.2f} PB"
 
     def _package_and_upload(self):
-        try:
-            # Can be called without a flow (Function)
-            if self._flow:
-                for step in self._flow:
-                    for deco in step.decorators:
-                        if deco.package_init_ctx is not None:
-                            deco.package_init_ctx(step.__name__)
-                        else:
-                            deco.package_init(
-                                self._flow, step.__name__, self._environment
-                            )
-                self._name = f"flow {self._flow.name}"
-            else:
-                self._name = "<generic code package>"
-
-            # Add metacontent
-            self._mfcontent.add_info(
-                self._environment.get_environment_info(include_ext_info=True)
-            )
-
-            self._mfcontent.add_config(dump_config_values(self._flow))
-
-            # Add user files (from decorators and environment)
-            if self._flow:
-                self._add_addl_files()
-                self._cached_user_members = list(self._user_code_tuples())
-                debug.package_exec(
-                    f"User files to package: {self._cached_user_members}"
-                )
-
-            self._blob = self._make()
-            if self._flow_datastore:
-                if len(self._blob) > 100 * 1024 * 1024:
-                    self._echo(
-                        f"Warning: The code package for {self._flow.name} is larger than "
-                        f"100MB (found it to be {self._format_size(len(self._blob))}) "
-                        "This may lead to slower upload times for remote runs and no "
-                        "uploads for local runs. Consider reducing the package size. "
-                        "Use `<myflow.py> package info` or `<myflow.py> package list` "
-                        "to get more information about what is included in the package."
-                    )
-                self._blob_url, self._blob_sha = self._flow_datastore.save_data(
-                    [self._blob], len_hint=1
-                )[0]
-            else:
-                self._blob_url = self._blob_sha = ""
-            self._is_package_available = True
-        except Exception as e:
-            self._packaging_exception = e
-            self._echo(f"Package creation/upload failed for {self._flow.name}: {e}")
-            self._is_package_available = False
+        pass
 
     def _add_addl_files(self):
         # Look at all decorators that provide additional files
-        deco_module_paths = {}
-        addl_modules = set()
-
-        def _check_tuple(path_tuple):
-            if len(path_tuple) == 2:
-                path_tuple = (
-                    path_tuple[0],
-                    path_tuple[1],
-                    ContentType.CODE_CONTENT,
-                )
-            file_path, file_name, file_type = path_tuple
-            if file_type == ContentType.MODULE_CONTENT:
-                if file_path in addl_modules:
-                    return None  # Module was already added -- we don't add twice
-                addl_modules.add(file_path)
-            elif file_type in (
-                ContentType.OTHER_CONTENT,
-                ContentType.CODE_CONTENT,
-            ):
-                path_tuple = (os.path.realpath(path_tuple[0]), path_tuple[1], file_type)
-                # These are files
-                # Check if the path is not duplicated as
-                # many steps can have the same packages being imported
-                if file_name not in deco_module_paths:
-                    deco_module_paths[file_name] = file_path
-                elif deco_module_paths[file_name] != file_path:
-                    raise NonUniqueFileNameToFilePathMappingException(
-                        file_name, [deco_module_paths[file_name], file_path]
-                    )
-            else:
-                raise ValueError(f"Unknown file type: {file_type}")
-            return path_tuple
-
-        def _add_tuple(path_tuple):
-            file_path, file_name, file_type = path_tuple
-            if file_type == ContentType.MODULE_CONTENT:
-                # file_path is actually a module
-                self._mfcontent.add_module(cast(ModuleType, file_path))
-            elif file_type == ContentType.CODE_CONTENT:
-                self._mfcontent.add_code_file(file_path, file_name)
-            elif file_type == ContentType.OTHER_CONTENT:
-                self._mfcontent.add_other_file(file_path, file_name)
-
-        for step in self._flow:
-            for deco in step.decorators:
-                for path_tuple in deco.add_to_package():
-                    path_tuple = _check_tuple(path_tuple)
-                    if path_tuple is None:
-                        continue
-                    _add_tuple(path_tuple)
-
-        # the package folders for environment
-        for path_tuple in self._environment.add_to_package():
-            path_tuple = _check_tuple(path_tuple)
-            if path_tuple is None:
-                continue
-            _add_tuple(path_tuple)
+        pass
 
     def _user_code_tuples(self):
-        if R.use_r():
-            # the R working directory
-            self._user_flow_dir = R.working_dir()
-            for path_tuple in walk(
-                "%s/" % R.working_dir(), file_filter=self._user_code_filter
-            ):
-                yield path_tuple
-            # the R package
-            for path_tuple in R.package_paths():
-                yield path_tuple
-        else:
-            # the user's working directory
-            flowdir = os.path.dirname(os.path.abspath(sys.argv[0])) + "/"
-            self._user_flow_dir = flowdir
-            for path_tuple in walk(
-                flowdir,
-                file_filter=self._user_code_filter,
-                exclude_tl_dirs=self._exclude_tl_dirs,
-            ):
-                # TODO: This is where we will check if the file is already included
-                # in the mfcontent portion
-                yield path_tuple
+        pass
 
     def _make(self):
-        backend = self._backend()
-        with backend.create() as archive:
-            # Package the environment
-            for path_or_bytes, arcname in self._mfcontent.contents():
-                if isinstance(path_or_bytes, str):
-                    archive.add_file(path_or_bytes, arcname=arcname)
-                else:
-                    archive.add_data(BytesIO(path_or_bytes), arcname=arcname)
-
-            # Package the user code
-            for path, arcname in self._cached_user_members:
-                archive.add_file(path, arcname=arcname)
-        return backend.get_blob()
+        pass
 
     def __str__(self):
         return f"<code package for {self._name} (created @ {self._create_time})>"

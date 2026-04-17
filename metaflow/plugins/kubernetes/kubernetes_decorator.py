@@ -438,18 +438,7 @@ class KubernetesDecorator(StepDecorator):
         # TODO: add validation to annotations as well?
 
     def package_init(self, flow, step_name, environment):
-        try:
-            # Kubernetes is a soft dependency.
-            from kubernetes import client, config
-        except (NameError, ImportError):
-            raise KubernetesException(
-                "Could not import module 'kubernetes'.\n\nInstall Kubernetes "
-                "Python package (https://pypi.org/project/kubernetes/) first.\n"
-                "You can install the module by executing - "
-                "%s -m pip install kubernetes\n"
-                "or equivalent through your favorite Python package manager."
-                % sys.executable
-            )
+        pass
 
     def runtime_init(self, flow, graph, package, run_id):
         # Set some more internal state.

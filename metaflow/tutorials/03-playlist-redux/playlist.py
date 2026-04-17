@@ -53,27 +53,7 @@ class PlayListFlow(FlowSpec):
         This step chooses a random title for a different movie genre.
 
         """
-        import random
-
-        # Concatenate all the genre-specific data frames.
-        df = {"movie_title": [], "genres": []}
-        for genre, data in self.genre_stats.items():
-            if genre != self.genre.lower():
-                for row_idx in range(len(data["dataframe"]["movie_title"])):
-                    if (
-                        self.genre.lower()
-                        not in data["dataframe"]["genres"][row_idx].lower()
-                    ):
-                        df["movie_title"].append(
-                            data["dataframe"]["movie_title"][row_idx]
-                        )
-                        df["genres"].append(data["dataframe"]["genres"][row_idx])
-
-        # Choose a random movie.
-        random_index = random.randint(0, len(df["genres"]) - 1)
-        self.bonus = (df["movie_title"][random_index], df["genres"][random_index])
-
-        self.next(self.join)
+        pass
 
     @step
     def genre_movies(self):
@@ -81,26 +61,7 @@ class PlayListFlow(FlowSpec):
         Select the top performing movies from the user specified genre.
 
         """
-        from random import shuffle
-
-        # For the genre of interest, generate a potential playlist using only
-        # highest gross box office titles (i.e. those in the last quartile).
-        genre = self.genre.lower()
-        if genre not in self.genre_stats:
-            self.movies = []
-        else:
-            df = self.genre_stats[genre]["dataframe"]
-            quartiles = self.genre_stats[genre]["quartiles"]
-            self.movies = [
-                df["movie_title"][i]
-                for i, g in enumerate(df["gross"])
-                if g >= quartiles[-1]
-            ]
-
-        # Shuffle the playlist.
-        shuffle(self.movies)
-
-        self.next(self.join)
+        pass
 
     @step
     def join(self, inputs):

@@ -205,7 +205,7 @@ class ContentAddressedStore(object):
     def _unpack_backward_compatible(self, blob):
         # This is the backward compatible unpack
         # (if the blob doesn't have a version encoded)
-        return self._unpack_v1(blob)
+        pass
 
     def _pack_v1(self, blob):
         buf = BytesIO()
@@ -215,8 +215,7 @@ class ContentAddressedStore(object):
         return buf
 
     def _unpack_v1(self, blob):
-        with gzip.GzipFile(fileobj=blob, mode="rb") as f:
-            return f.read()
+        pass
 
 
 class BlobCache(object):

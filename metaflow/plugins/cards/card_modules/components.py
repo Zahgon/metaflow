@@ -182,23 +182,7 @@ class Table(UserComponent):
         truncate : bool, default: True
             Truncate large dataframe instead of showing all rows (default: True).
         """
-        task_to_dict = TaskToDict()
-        object_type = task_to_dict.object_type(dataframe)
-        if object_type == "pandas.core.frame.DataFrame":
-            table_data = task_to_dict._parse_pandas_dataframe(
-                dataframe, truncate=truncate
-            )
-            return_val = cls(
-                data=table_data["data"],
-                headers=table_data["headers"],
-                disable_updates=True,
-            )
-            return return_val
-        else:
-            return cls(
-                headers=["Object type %s not supported" % object_type],
-                disable_updates=True,
-            )
+        pass
 
     def _render_subcomponents(self):
         for row in self._data:
@@ -520,25 +504,7 @@ class Image(UserComponent):
         label : str, optional
             Optional label for the image.
         """
-        try:
-            parsed_image, error_comp = cls._parse_pil_image(pilimage)
-            if parsed_image is not None:
-                img = cls(
-                    src=parsed_image, label=label, disable_updates=disable_updates
-                )
-            else:
-                img = cls(src=None, label=label, disable_updates=disable_updates)
-                img._error_comp = error_comp
-            return img
-        except:
-            import traceback
-
-            img = cls(src=None, label=label, disable_updates=disable_updates)
-            img._error_comp = ErrorComponent(
-                cls.render_fail_headline("PIL Image Not Parsable"),
-                "%s" % traceback.format_exc(),
-            )
-            return img
+        pass
 
     @classmethod
     def from_matplotlib(
@@ -554,25 +520,7 @@ class Image(UserComponent):
         label : str, optional
             Optional label for the image.
         """
-        try:
-            parsed_image, error_comp = cls._parse_matplotlib(plot)
-            if parsed_image is not None:
-                img = cls(
-                    src=parsed_image, label=label, disable_updates=disable_updates
-                )
-            else:
-                img = cls(src=None, label=label, disable_updates=disable_updates)
-                img._error_comp = error_comp
-            return img
-        except:
-            import traceback
-
-            img = cls(src=None, label=label, disable_updates=disable_updates)
-            img._error_comp = ErrorComponent(
-                cls.render_fail_headline("Matplotlib plot's image is not parsable"),
-                "%s" % traceback.format_exc(),
-            )
-            return img
+        pass
 
     @with_default_component_id
     @render_safely
@@ -1039,11 +987,7 @@ class VegaChart(UserComponent):
 
     @classmethod
     def from_altair_chart(cls, altair_chart):
-        if not cls._object_is_altair_chart(altair_chart):
-            raise ValueError(_full_classname(altair_chart) + " is not an altair chart")
-        altair_chart_dict = altair_chart.to_dict()
-        cht = cls(spec=altair_chart_dict)
-        return cht
+        pass
 
     @with_default_component_id
     @render_safely

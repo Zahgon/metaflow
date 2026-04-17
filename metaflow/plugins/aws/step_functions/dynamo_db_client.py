@@ -52,10 +52,4 @@ class DynamoDbClient(object):
         raise ex
 
     def get_parent_task_ids_for_foreach_join(self, foreach_split_task_id):
-        response = self._client.get_item(
-            TableName=self.name,
-            Key={"pathspec": {"S": foreach_split_task_id}},
-            ProjectionExpression="parent_task_ids_for_foreach_join",
-            ConsistentRead=True,
-        )
-        return response["Item"]["parent_task_ids_for_foreach_join"]["SS"]
+        pass

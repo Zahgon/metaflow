@@ -34,22 +34,14 @@ class LocalMetadataProvider(MetadataProvider):
 
     @classmethod
     def compute_info(cls, val):
-        storage_class = cls._get_storage_class()
-
-        v = os.path.realpath(os.path.join(val, cls.DATASTORE_DIR))
-        if os.path.isdir(v):
-            storage_class.datastore_root = v
-            return val
-        raise ValueError(
-            "Could not find directory %s in directory %s" % (cls.DATASTORE_DIR, val)
-        )
+        pass
 
     @classmethod
     def default_info(cls):
         storage_class = cls._get_storage_class()
 
         def print_clean(line, **kwargs):
-            print(line)
+            pass
 
         v = storage_class.get_datastore_root_from_config(
             print_clean, create_on_absent=False
@@ -236,39 +228,7 @@ class LocalMetadataProvider(MetadataProvider):
         List[str]
             List of task pathspecs that match the query criteria
         """
-        tasks = cls.get_object("step", "task", {}, None, flow_name, run_id, step_name)
-        if not tasks:
-            return []
-
-        regex = re.compile(pattern)
-        matching_task_pathspecs = []
-
-        for task in tasks:
-            task_id = task.get("task_id")
-            if not task_id:
-                continue
-
-            if pattern == ".*":
-                # If the pattern is ".*", we can match all tasks without reading metadata
-                matching_task_pathspecs.append(
-                    f"{flow_name}/{run_id}/{step_name}/{task_id}"
-                )
-                continue
-
-            metadata = cls.get_object(
-                "task", "metadata", {}, None, flow_name, run_id, step_name, task_id
-            )
-
-            if any(
-                meta.get("field_name") == field_name
-                and regex.match(meta.get("value", ""))
-                for meta in metadata
-            ):
-                matching_task_pathspecs.append(
-                    f"{flow_name}/{run_id}/{step_name}/{task_id}"
-                )
-
-        return matching_task_pathspecs
+        pass
 
     @classmethod
     def _get_object_internal(
@@ -557,7 +517,7 @@ class LocalMetadataProvider(MetadataProvider):
         if storage_class.datastore_root is None:
 
             def print_clean(line, **kwargs):
-                print(line)
+                pass
 
             storage_class.datastore_root = storage_class.get_datastore_root_from_config(
                 print_clean, create_on_absent=create_on_absent

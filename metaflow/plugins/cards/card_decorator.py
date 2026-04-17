@@ -163,7 +163,7 @@ class CardDecorator(StepDecorator):
 
     @classmethod
     def all_cards_info(cls):
-        return cls._GLOBAL_CARD_INFO.copy()
+        pass
 
     def step_init(
         self, flow, graph, step_name, decorators, environment, flow_datastore, logger

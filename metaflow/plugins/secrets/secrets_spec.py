@@ -11,19 +11,19 @@ class SecretSpec:
 
     @property
     def secrets_backend_type(self):
-        return self._secrets_backend_type
+        pass
 
     @property
     def secret_id(self):
-        return self._secret_id
+        pass
 
     @property
     def options(self):
-        return self._options
+        pass
 
     @property
     def role(self):
-        return self._role
+        pass
 
     def to_json(self):
         """Mainly used for testing... not the same as the input dict in secret_spec_from_dict()!"""

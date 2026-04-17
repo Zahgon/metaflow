@@ -221,19 +221,7 @@ class StepFunctions(object):
 
     @classmethod
     def list(cls, name, states):
-        try:
-            state_machine = StepFunctionsClient().get(name)
-        except Exception as e:
-            raise StepFunctionsException(repr(e))
-        if state_machine is None:
-            raise StepFunctionsException(
-                "The workflow *%s* doesn't exist " "on AWS Step Functions." % name
-            )
-        try:
-            state_machine_arn = state_machine.get("stateMachineArn")
-            return StepFunctionsClient().list_executions(state_machine_arn, states)
-        except Exception as e:
-            raise StepFunctionsException(repr(e))
+        pass
 
     @classmethod
     def get_existing_deployment(cls, name):

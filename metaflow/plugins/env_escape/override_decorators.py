@@ -5,7 +5,7 @@ class Override(object):
 
     @property
     def obj_mapping(self):
-        return self._obj_mapping
+        pass
 
     @property
     def func(self):
@@ -19,7 +19,7 @@ class AttrOverride(Override):
 
     @property
     def is_setattr(self):
-        return self._is_setattr
+        pass
 
 
 class LocalOverride(Override):
@@ -45,7 +45,7 @@ def local_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return LocalOverride(obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -57,7 +57,7 @@ def local_getattr_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return LocalAttrOverride(False, obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -69,7 +69,7 @@ def local_setattr_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return LocalAttrOverride(True, obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -81,7 +81,7 @@ def remote_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return RemoteOverride(obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -93,7 +93,7 @@ def remote_getattr_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return RemoteAttrOverride(False, obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -105,7 +105,7 @@ def remote_setattr_override(obj_mapping):
         )
 
     def _wrapped(func):
-        return RemoteAttrOverride(True, obj_mapping, func)
+        pass
 
     return _wrapped
 
@@ -117,7 +117,7 @@ class LocalExceptionDeserializer(object):
 
     @property
     def class_path(self):
-        return self._class_path
+        pass
 
     @property
     def deserializer(self):
@@ -131,7 +131,7 @@ class RemoteExceptionSerializer(object):
 
     @property
     def class_path(self):
-        return self._class_path
+        pass
 
     @property
     def serializer(self):
@@ -140,13 +140,13 @@ class RemoteExceptionSerializer(object):
 
 def local_exception_deserialize(class_path):
     def _wrapped(func):
-        return LocalExceptionDeserializer(class_path, func)
+        pass
 
     return _wrapped
 
 
 def remote_exception_serialize(class_path):
     def _wrapped(func):
-        return RemoteExceptionSerializer(class_path, func)
+        pass
 
     return _wrapped

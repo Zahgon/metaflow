@@ -70,85 +70,27 @@ class FileCache(object):
 
     @property
     def cache_dir(self):
-        return self._cache_dir
+        pass
 
     def get_logs_stream(
         self, ds_type, ds_root, stream, attempt, flow_name, run_id, step_name, task_id
     ):
-        from metaflow.mflog import LOG_SOURCES
-
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        task_ds = ds.get_task_datastore(
-            run_id, step_name, task_id, data_metadata={"objects": {}, "info": {}}
-        )
-        return task_ds.load_logs(LOG_SOURCES, stream, attempt_override=attempt)
+        pass
 
     def get_log_legacy(
         self, ds_type, location, logtype, attempt, flow_name, run_id, step_name, task_id
     ):
-        ds_cls = self._get_datastore_storage_impl(ds_type)
-        ds_root = ds_cls.path_join(*ds_cls.path_split(location)[:-5])
-        cache_id = self.flow_ds_id(ds_type, ds_root, flow_name)
-
-        token = (
-            "%s.cached"
-            % sha1(
-                os.path.join(run_id, step_name, task_id, "%s_log" % logtype).encode(
-                    "utf-8"
-                )
-            ).hexdigest()
-        )
-        path = os.path.join(self._cache_dir, cache_id, token[:2], token)
-
-        cached_log = self.read_file(path)
-        if cached_log is not None:
-            return cached_log
-
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        task_ds = ds.get_task_datastore(
-            run_id, step_name, task_id, data_metadata={"objects": {}, "info": {}}
-        )
-
-        log = task_ds.load_log_legacy(logtype, attempt_override=attempt)
-        # Store this in the file cache as well
-        self.create_file(path, log)
-        return log
+        pass
 
     def get_legacy_log_size(
         self, ds_type, location, logtype, attempt, flow_name, run_id, step_name, task_id
     ):
-        ds_cls = self._get_datastore_storage_impl(ds_type)
-        ds_root = ds_cls.path_join(*ds_cls.path_split(location)[:-5])
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        task_ds = ds.get_task_datastore(
-            run_id,
-            step_name,
-            task_id,
-            attempt=attempt,
-            data_metadata={"objects": {}, "info": {}},
-        )
-
-        return task_ds.get_legacy_log_size(logtype)
+        pass
 
     def get_log_size(
         self, ds_type, ds_root, logtype, attempt, flow_name, run_id, step_name, task_id
     ):
-        from metaflow.mflog import LOG_SOURCES
-
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        task_ds = ds.get_task_datastore(
-            run_id,
-            step_name,
-            task_id,
-            attempt=attempt,
-            data_metadata={"objects": {}, "info": {}},
-        )
-
-        return task_ds.get_log_size(LOG_SOURCES, logtype)
+        pass
 
     def get_data(self, ds_type, flow_name, location, key):
         ds_cls = self._get_datastore_storage_impl(ds_type)
@@ -161,23 +103,13 @@ class FileCache(object):
         self, ds_type, location, attempt, flow_name, run_id, step_name, task_id, name
     ):
         """Gets the size of the artifact content (in bytes) for the name at the location"""
-        ds_cls = self._get_datastore_storage_impl(ds_type)
-        ds_root = ds_cls.get_datastore_root_from_location(location, flow_name)
-
-        return self.get_artifact_size(
-            ds_type, ds_root, attempt, flow_name, run_id, step_name, task_id, name
-        )
+        pass
 
     def get_artifact_size(
         self, ds_type, ds_root, attempt, flow_name, run_id, step_name, task_id, name
     ):
         """Gets the size of the artifact content (in bytes) for the name"""
-        task_ds = self._get_task_datastore(
-            ds_type, ds_root, flow_name, run_id, step_name, task_id, attempt
-        )
-
-        _, size = next(task_ds.get_artifact_sizes([name]))
-        return size
+        pass
 
     def get_artifact_by_location(
         self,
@@ -190,11 +122,7 @@ class FileCache(object):
         task_id,
         name,
     ):
-        ds_cls = self._get_datastore_storage_impl(ds_type)
-        ds_root = ds_cls.get_datastore_root_from_location(location, flow_name)
-        return self.get_artifact(
-            ds_type, ds_root, data_metadata, flow_name, run_id, step_name, task_id, name
-        )
+        pass
 
     def get_artifact(
         self,
@@ -207,32 +135,12 @@ class FileCache(object):
         task_id,
         name,
     ):
-        _, obj = next(
-            self.get_artifacts(
-                ds_type,
-                ds_root,
-                data_metadata,
-                flow_name,
-                run_id,
-                step_name,
-                task_id,
-                [name],
-            )
-        )
-        return obj
+        pass
 
     def get_all_artifacts(
         self, ds_type, ds_root, data_metadata, flow_name, run_id, step_name, task_id
     ):
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        # We get the task datastore for this task
-        task_ds = ds.get_task_datastore(
-            run_id, step_name, task_id, data_metadata=data_metadata
-        )
-        # This will reuse the blob cache if needed. We do not have an
-        # artifact cache so the unpickling happens every time here.
-        return task_ds.load_artifacts([n for n, _ in task_ds.items()])
+        pass
 
     def get_artifacts(
         self,
@@ -245,15 +153,7 @@ class FileCache(object):
         task_id,
         names,
     ):
-        ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        # We get the task datastore for this task
-        task_ds = ds.get_task_datastore(
-            run_id, step_name, task_id, data_metadata=data_metadata
-        )
-        # note that load_artifacts uses flow_datastore.castore which goes
-        # through one of the self._blob_cache
-        return task_ds.load_artifacts(names)
+        pass
 
     def create_file(self, path, value):
         if self._objects is None:
@@ -399,9 +299,7 @@ class FileCache(object):
     def _get_task_datastore(
         self, ds_type, ds_root, flow_name, run_id, step_name, task_id, attempt
     ):
-        flow_ds = self._get_flow_datastore(ds_type, ds_root, flow_name)
-
-        return flow_ds.get_task_datastore(run_id, step_name, task_id, attempt=attempt)
+        pass
 
 
 class TaskMetadataCache(MetadataCache):

@@ -131,9 +131,7 @@ class NBRunner(object):
         Run
             A `metaflow.Run` object representing the finished run.
         """
-        result = self.runner.run(**kwargs)
-        self.cleanup()
-        return result.run
+        pass
 
     def nbresume(self, **kwargs):
         """
@@ -156,10 +154,7 @@ class NBRunner(object):
         Run
             A `metaflow.Run` object representing the resumed run.
         """
-
-        result = self.runner.resume(**kwargs)
-        self.cleanup()
-        return result.run
+        pass
 
     def run(self, **kwargs):
         """
@@ -212,7 +207,7 @@ class NBRunner(object):
         ExecutingRun
             ExecutingRun representing the run that was started.
         """
-        return await self.runner.async_resume(**kwargs)
+        pass
 
     def cleanup(self):
         """

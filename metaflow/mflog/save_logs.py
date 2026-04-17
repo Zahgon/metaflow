@@ -16,8 +16,7 @@ SMALL_FILE_LIMIT = 1024 * 1024
 @cli("save_logs")
 def save_logs():
     def _read_file(path):
-        with open(path, "rb") as f:
-            return f.read()
+        pass
 
     # these env vars are set by mflog.mflog_env
     pathspec = os.environ["MF_PATHSPEC"]

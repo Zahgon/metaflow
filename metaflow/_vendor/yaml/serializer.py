@@ -25,13 +25,7 @@ class Serializer:
         self.closed = None
 
     def open(self):
-        if self.closed is None:
-            self.emit(StreamStartEvent(encoding=self.use_encoding))
-            self.closed = False
-        elif self.closed:
-            raise SerializerError("serializer is closed")
-        else:
-            raise SerializerError("serializer is already opened")
+        pass
 
     def close(self):
         if self.closed is None:

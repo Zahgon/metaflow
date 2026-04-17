@@ -66,27 +66,7 @@ class Micromamba(object):
     @property
     def bin(self) -> str:
         "Defer installing Micromamba until when the binary path is actually requested"
-        if self._bin is not None:
-            return self._bin
-        with self.install_mutex:
-            # another check as micromamba might have been installed when the mutex is released.
-            if self._bin is not None:
-                return self._bin
-
-            # Install Micromamba on the fly.
-            # TODO: Make this optional at some point.
-            debug.conda_exec("No Micromamba binary found. Installing micromamba")
-            _install_micromamba(self._path_to_hidden_micromamba)
-            self._bin = which(
-                os.path.join(self._path_to_hidden_micromamba, "bin/micromamba")
-            )
-
-            if self._bin is None:
-                msg = "No installation for *Micromamba* found.\n"
-                msg += "Visit https://mamba.readthedocs.io/en/latest/micromamba-installation.html for installation instructions."
-                raise MetaflowException(msg)
-
-        return self._bin
+        pass
 
     def solve(self, id_, packages, python, platform):
         # Performance enhancements
@@ -380,38 +360,4 @@ class Micromamba(object):
 def _install_micromamba(installation_location):
     # Unfortunately no 32bit binaries are available for micromamba, which ideally
     # shouldn't be much of a problem in today's world.
-    platform = conda_platform()
-    url = MICROMAMBA_URL.format(platform=platform, version="1.5.7")
-    mirror_url = MICROMAMBA_MIRROR_URL.format(platform=platform, version="1.5.7")
-    os.makedirs(installation_location, exist_ok=True)
-
-    def _download_and_extract(url):
-        max_retries = 3
-        for attempt in range(max_retries):
-            try:
-                # https://mamba.readthedocs.io/en/latest/micromamba-installation.html#manual-installation
-                # requires bzip2
-                result = subprocess.Popen(
-                    f"curl -Ls {url} | tar -xvj -C {installation_location} bin/micromamba",
-                    shell=True,
-                    stderr=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                )
-                _, err = result.communicate()
-                if result.returncode != 0:
-                    raise MicromambaException(
-                        f"Micromamba installation '{result.args}' failed:\n{err.decode()}"
-                    )
-            except subprocess.CalledProcessError as e:
-                if attempt == max_retries - 1:
-                    raise MicromambaException(
-                        "Micromamba installation failed:\n{}".format(e.stderr.decode())
-                    )
-                time.sleep(2**attempt)
-
-    try:
-        # prioritize downloading from mirror
-        _download_and_extract(mirror_url)
-    except Exception:
-        # download from official source as a fallback
-        _download_and_extract(url)
+    pass

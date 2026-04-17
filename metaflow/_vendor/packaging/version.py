@@ -268,8 +268,7 @@ class Version(_BaseVersion):
         >>> Version("1!2.0.0").epoch
         1
         """
-        _epoch: int = self._version.epoch
-        return _epoch
+        pass
 
     @property
     def release(self) -> Tuple[int, ...]:
@@ -285,8 +284,7 @@ class Version(_BaseVersion):
         Includes trailing zeroes but not the epoch or any pre-release / development /
         post-release suffixes.
         """
-        _release: Tuple[int, ...] = self._version.release
-        return _release
+        pass
 
     @property
     def pre(self) -> Optional[Tuple[str, int]]:
@@ -301,8 +299,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3rc1").pre
         ('rc', 1)
         """
-        _pre: Optional[Tuple[str, int]] = self._version.pre
-        return _pre
+        pass
 
     @property
     def post(self) -> Optional[int]:
@@ -324,7 +321,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3.dev1").dev
         1
         """
-        return self._version.dev[1] if self._version.dev else None
+        pass
 
     @property
     def local(self) -> Optional[str]:
@@ -351,7 +348,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3+abc.dev1").public
         '1.2.3'
         """
-        return str(self).split("+", 1)[0]
+        pass
 
     @property
     def base_version(self) -> str:
@@ -367,16 +364,7 @@ class Version(_BaseVersion):
         The "base version" is the public version of the project without any pre or post
         release markers.
         """
-        parts = []
-
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
-
-        # Release segment
-        parts.append(".".join(str(x) for x in self.release))
-
-        return "".join(parts)
+        pass
 
     @property
     def is_prerelease(self) -> bool:
@@ -393,7 +381,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3dev1").is_prerelease
         True
         """
-        return self.dev is not None or self.pre is not None
+        pass
 
     @property
     def is_postrelease(self) -> bool:
@@ -404,7 +392,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3.post1").is_postrelease
         True
         """
-        return self.post is not None
+        pass
 
     @property
     def is_devrelease(self) -> bool:
@@ -415,7 +403,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3.dev1").is_devrelease
         True
         """
-        return self.dev is not None
+        pass
 
     @property
     def major(self) -> int:
@@ -424,7 +412,7 @@ class Version(_BaseVersion):
         >>> Version("1.2.3").major
         1
         """
-        return self.release[0] if len(self.release) >= 1 else 0
+        pass
 
     @property
     def minor(self) -> int:
@@ -435,7 +423,7 @@ class Version(_BaseVersion):
         >>> Version("1").minor
         0
         """
-        return self.release[1] if len(self.release) >= 2 else 0
+        pass
 
     @property
     def micro(self) -> int:
@@ -446,7 +434,7 @@ class Version(_BaseVersion):
         >>> Version("1").micro
         0
         """
-        return self.release[2] if len(self.release) >= 3 else 0
+        pass
 
 
 def _parse_letter_version(

@@ -13,4 +13,4 @@ def yaml_parser(content: str) -> dict:
     -------
     dict
     """
-    return yaml.safe_load(content)
+    pass

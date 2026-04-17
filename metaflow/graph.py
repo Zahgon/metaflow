@@ -358,48 +358,7 @@ class FlowGraph(object):
         return "\n".join(str(self[n]) for n in self.sorted_nodes)
 
     def output_dot(self):
-        def edge_specs():
-            for node in self.nodes.values():
-                if node.type == "split-switch":
-                    # Label edges for switch cases
-                    for case_value, step_name in node.switch_cases.items():
-                        yield (
-                            '{0} -> {1} [label="{2}" color="blue" fontcolor="blue"];'.format(
-                                node.name, step_name, case_value
-                            )
-                        )
-                else:
-                    for edge in node.out_funcs:
-                        yield "%s -> %s;" % (node.name, edge)
-
-        def node_specs():
-            for node in self.nodes.values():
-                if node.type == "split-switch":
-                    # Hexagon shape for switch nodes
-                    condition_label = (
-                        f"switch: {node.condition}" if node.condition else "switch"
-                    )
-                    yield (
-                        '"{0.name}" '
-                        '[ label = <<b>{0.name}</b><br/><font point-size="9">{condition}</font>> '
-                        '  fontname = "Helvetica" '
-                        '  shape = "hexagon" '
-                        '  style = "filled" fillcolor = "lightgreen" ];'
-                    ).format(node, condition=condition_label)
-                else:
-                    nodetype = "join" if node.num_args > 1 else node.type
-                    yield '"{0.name}"' '[ label = <<b>{0.name}</b> | <font point-size="10">{type}</font>> ' '  fontname = "Helvetica" ' '  shape = "record" ];'.format(
-                        node, type=nodetype
-                    )
-
-        return (
-            "digraph {0.name} {{\n"
-            "{nodes}\n"
-            "{edges}\n"
-            "}}".format(
-                self, nodes="\n".join(node_specs()), edges="\n".join(edge_specs())
-            )
-        )
+        pass
 
     def output_steps(self):
         steps_info = {}

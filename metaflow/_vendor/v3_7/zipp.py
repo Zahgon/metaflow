@@ -31,7 +31,7 @@ def _parents(path):
     >>> list(_parents(''))
     []
     """
-    return itertools.islice(_ancestry(path), 1, None)
+    pass
 
 
 def _ancestry(path):
@@ -50,10 +50,7 @@ def _ancestry(path):
     >>> list(_ancestry(''))
     []
     """
-    path = path.rstrip(posixpath.sep)
-    while path and path != posixpath.sep:
-        yield path
-        path, tail = posixpath.split(path)
+    pass
 
 
 _dedupe = OrderedDict.fromkeys
@@ -246,17 +243,7 @@ class Path:
         of ``pathlib.Path.open()`` by passing arguments through
         to io.TextIOWrapper().
         """
-        if self.is_dir():
-            raise IsADirectoryError(self)
-        zip_mode = mode[0]
-        if not self.exists() and zip_mode == 'r':
-            raise FileNotFoundError(self)
-        stream = self.root.open(self.at, zip_mode, pwd=pwd)
-        if 'b' in mode:
-            if args or kwargs:
-                raise ValueError("encoding args invalid for binary operation")
-            return stream
-        return io.TextIOWrapper(stream, *args, **kwargs)
+        pass
 
     @property
     def name(self):
@@ -264,30 +251,29 @@ class Path:
 
     @property
     def suffix(self):
-        return pathlib.Path(self.at).suffix or self.filename.suffix
+        pass
 
     @property
     def suffixes(self):
-        return pathlib.Path(self.at).suffixes or self.filename.suffixes
+        pass
 
     @property
     def stem(self):
-        return pathlib.Path(self.at).stem or self.filename.stem
+        pass
 
     @property
     def filename(self):
-        return pathlib.Path(self.root.filename).joinpath(self.at)
+        pass
 
     def read_text(self, *args, **kwargs):
         with self.open('r', *args, **kwargs) as strm:
             return strm.read()
 
     def read_bytes(self):
-        with self.open('rb') as strm:
-            return strm.read()
+        pass
 
     def _is_child(self, path):
-        return posixpath.dirname(path.at.rstrip("/")) == self.at.rstrip("/")
+        pass
 
     def _next(self, at):
         return self.__class__(self.root, at)
@@ -321,9 +307,4 @@ class Path:
 
     @property
     def parent(self):
-        if not self.at:
-            return self.filename.parent
-        parent_at = posixpath.dirname(self.at.rstrip('/'))
-        if parent_at:
-            parent_at += '/'
-        return self._next(parent_at)
+        pass

@@ -83,7 +83,7 @@ class Trigger(object):
         MetaflowEvent, optional
             The latest event that triggered the run, if applicable.
         """
-        return next(iter(self._events), None)
+        pass
 
     @property
     def events(self) -> Optional[List[MetaflowEvent]]:
@@ -95,7 +95,7 @@ class Trigger(object):
         List[MetaflowEvent], optional
             List of all events that triggered the run
         """
-        return list(self._events) or None
+        pass
 
     @property
     def run(self) -> Optional["metaflow.Run"]:
@@ -125,21 +125,7 @@ class Trigger(object):
         List[Run], optional
             List of runs that triggered this run, if applicable.
         """
-        if self._runs is None:
-            # to avoid circular import
-            from metaflow import Run
-
-            self._runs = [
-                Run(
-                    # object id is the task pathspec for events that map to run
-                    obj.id[: obj.id.index("/", obj.id.index("/") + 1)],
-                    _namespace_check=False,
-                )
-                for obj in self._events
-                if obj.type == "run"
-            ]
-
-        return list(self._runs) or None
+        pass
 
     def __getitem__(self, key: str) -> Union["metaflow.Run", MetaflowEvent]:
         """

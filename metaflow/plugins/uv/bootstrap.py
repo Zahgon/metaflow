@@ -32,88 +32,18 @@ if __name__ == "__main__":
             sys.exit(1)
 
     def install_uv():
-        import tarfile
-
-        uv_install_path = os.path.join(os.getcwd(), "uv_install")
-        if which("uv"):
-            return
-
-        print("Installing uv...")
-
-        # Prepare directory once
-        os.makedirs(uv_install_path, exist_ok=True)
-
-        # Download and decompress in one go
-        headers = {
-            "Accept-Encoding": "gzip, deflate, br",
-            "Connection": "keep-alive",
-            "User-Agent": "python-urllib",
-        }
-
-        def _tar_filter(member: tarfile.TarInfo, path):
-            if os.path.basename(member.name) != "uv":
-                return None  # skip
-            member.path = os.path.basename(member.path)
-            return member
-
-        max_retries = 3
-        for attempt in range(max_retries):
-            try:
-                req = Request(UV_URL, headers=headers)
-                with urlopen(req) as response:
-                    with tarfile.open(fileobj=response, mode="r:gz") as tar:
-                        tar.extractall(uv_install_path, filter=_tar_filter)
-                break
-            except (URLError, IOError) as e:
-                if attempt == max_retries - 1:
-                    raise Exception(
-                        f"Failed to download UV after {max_retries} attempts: {e}"
-                    )
-                time.sleep(2**attempt)
-
-        # Update PATH only once at the end
-        os.environ["PATH"] += os.pathsep + uv_install_path
+        pass
 
     def get_dependencies(datastore_type):
         # return required dependencies for Metaflow that must be added to the UV environment.
-        pinned = get_pinned_conda_libs(None, datastore_type)
-
-        # return only dependency names instead of pinned versions
-        return pinned.keys()
+        pass
 
     def skip_metaflow_dependencies():
-        skip_pkgs = ["metaflow"]
-        info = read_info_file()
-        if info is not None:
-            try:
-                skip_pkgs.extend([ext_name for ext_name in info["ext_info"][0].keys()])
-            except Exception:
-                print(
-                    "Failed to read INFO. Metaflow-related packages might get installed during runtime."
-                )
-
-        return skip_pkgs
+        pass
 
     def sync_uv_project(datastore_type):
         # Move the files to the current directory so uv can find them.
-        for filename in ["uv.lock", "pyproject.toml"]:
-            path_to_file = MetaflowCodeContent.get_filename(
-                filename, ContentType.OTHER_CONTENT
-            )
-            if path_to_file is None:
-                raise RuntimeError(f"Could not find {filename} in the package.")
-            shutil.move(path_to_file, os.path.join(os.getcwd(), filename))
-
-        print("Syncing uv project...")
-        dependencies = " ".join(get_dependencies(datastore_type))
-        skip_pkgs = " ".join(
-            [f"--no-install-package {dep}" for dep in skip_metaflow_dependencies()]
-        )
-        cmd = f"""set -e;
-            uv sync --frozen --no-dev {skip_pkgs};
-            uv pip install {dependencies} --strict
-            """
-        run_cmd(cmd)
+        pass
 
     if len(sys.argv) != 2:
         print("Usage: bootstrap.py <datastore_type>")

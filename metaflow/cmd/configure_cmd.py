@@ -28,7 +28,7 @@ def cli():
 
 @cli.group(help="Configure Metaflow to access the cloud.")
 def configure():
-    makedirs(METAFLOW_CONFIGURATION_DIR)
+    pass
 
 
 def get_config_path(profile):
@@ -96,18 +96,7 @@ def persist_env(env_dict, profile):
     "--profile", "-p", default=METAFLOW_PROFILE, help="Optional named profile."
 )
 def reset(profile):
-    check_for_missing_profile(profile)
-    path = get_config_path(profile)
-    if os.path.exists(path):
-        if click.confirm(
-            "Do you really wish to reset the configuration in "
-            + click.style('"%s"' % path, fg="cyan"),
-            abort=True,
-        ):
-            os.remove(path)
-            echo("Configuration successfully reset to run locally.")
-    else:
-        echo("Configuration is already reset to run locally.")
+    pass
 
 
 @configure.command(help="Show existing configuration.")
@@ -139,28 +128,7 @@ def show(profile):
 )
 @click.argument("output_filename", type=click.Path(resolve_path=True))
 def export(profile, output_filename):
-    check_for_missing_profile(profile)
-    # Export its contents to a new file.
-    path = get_config_path(profile)
-    env_dict = {}
-    if os.path.exists(path):
-        with open(path, "r") as f:
-            env_dict = json.load(f)
-    # resolve_path doesn't expand `~` in `path`.
-    output_path = expanduser(output_filename)
-    if os.path.exists(output_path):
-        if click.confirm(
-            "Do you wish to overwrite the contents in "
-            + click.style('"%s"' % output_path, fg="cyan")
-            + "?",
-            abort=True,
-        ):
-            pass
-    # Write to file.
-    with open(output_path, "w") as f:
-        json.dump(env_dict, f, indent=4, sort_keys=True)
-    echo("Configuration successfully exported to: ", nl=False)
-    echo('"%s"' % output_path, fg="cyan")
+    pass
 
 
 @configure.command(help="Import configuration from a file.", name="import")
@@ -172,18 +140,7 @@ def export(profile, output_filename):
 )
 @click.argument("input_filename", type=click.Path(exists=True, resolve_path=True))
 def import_from(profile, input_filename):
-    check_for_missing_profile(profile)
-    # Import configuration.
-    input_path = expanduser(input_filename)
-    env_dict = {}
-    with open(input_path, "r") as f:
-        env_dict = json.load(f)
-    echo("Configuration successfully read from: ", nl=False)
-    echo('"%s"' % input_path, fg="cyan")
-
-    # Persist configuration.
-    confirm_overwrite_config(profile)
-    persist_env(env_dict, profile)
+    pass
 
 
 @configure.command(help="Configure metaflow to access hosted sandbox.")
@@ -202,31 +159,7 @@ def import_from(profile, input_filename):
     help="Overwrite profile configuration without asking",
 )
 def sandbox(profile, overwrite):
-    if not overwrite:
-        confirm_overwrite_config(profile)
-    # Prompt for user input.
-    encoded_str = click.prompt(
-        "Following instructions from "
-        "https://metaflow.org/sandbox, "
-        "please paste the encoded magic string",
-        type=str,
-    )
-    # Decode the bytes to env_dict.
-    try:
-        import base64
-        import zlib
-        from metaflow.util import to_bytes
-
-        env_dict = json.loads(
-            to_unicode(zlib.decompress(base64.b64decode(to_bytes(encoded_str))))
-        )
-    except:
-        # TODO: Add the URL for contact us page in the error?
-        raise click.BadArgumentUsage(
-            "Could not decode the sandbox " "configuration. Please contact us."
-        )
-    # Persist to a file.
-    persist_env(env_dict, profile)
+    pass
 
 
 def cyan(string):
@@ -242,68 +175,15 @@ def red(string):
 
 
 def configure_s3_datastore(existing_env):
-    env = {}
-    # Set Amazon S3 as default datastore.
-    env["METAFLOW_DEFAULT_DATASTORE"] = "s3"
-    # Set Amazon S3 folder for datastore.
-    env["METAFLOW_DATASTORE_SYSROOT_S3"] = click.prompt(
-        cyan("[METAFLOW_DATASTORE_SYSROOT_S3]")
-        + " Amazon S3 folder for Metaflow artifact storage "
-        + "(s3://<bucket>/<prefix>).",
-        default=existing_env.get("METAFLOW_DATASTORE_SYSROOT_S3"),
-        show_default=True,
-    )
-    # Set Amazon S3 folder for datatools.
-    env["METAFLOW_DATATOOLS_S3ROOT"] = click.prompt(
-        cyan("[METAFLOW_DATATOOLS_S3ROOT]")
-        + yellow(" (optional)")
-        + " Amazon S3 folder for Metaflow datatools "
-        + "(s3://<bucket>/<prefix>).",
-        default=existing_env.get(
-            "METAFLOW_DATATOOLS_S3ROOT",
-            os.path.join(env["METAFLOW_DATASTORE_SYSROOT_S3"], "data"),
-        ),
-        show_default=True,
-    )
-    return env
+    pass
 
 
 def configure_azure_datastore(existing_env):
-    env = {}
-    # Set Azure Blob Storage as default datastore.
-    env["METAFLOW_DEFAULT_DATASTORE"] = "azure"
-    # Set Azure Blob Storage folder for datastore.
-    # TODO rename this Blob Endpoint!
-    env["METAFLOW_AZURE_STORAGE_BLOB_SERVICE_ENDPOINT"] = click.prompt(
-        cyan("[METAFLOW_AZURE_STORAGE_BLOB_SERVICE_ENDPOINT]")
-        + " Azure Storage Account URL, for the account holding the Blob container to be used. "
-        + "(E.g. https://<storage_account>.blob.core.windows.net/)",
-        default=existing_env.get("METAFLOW_AZURE_STORAGE_BLOB_SERVICE_ENDPOINT"),
-        show_default=True,
-    )
-    env["METAFLOW_DATASTORE_SYSROOT_AZURE"] = click.prompt(
-        cyan("[METAFLOW_DATASTORE_SYSROOT_AZURE]")
-        + " Azure Blob Storage folder for Metaflow artifact storage "
-        + "(Format: <container_name>/<prefix>)",
-        default=existing_env.get("METAFLOW_DATASTORE_SYSROOT_AZURE"),
-        show_default=True,
-    )
-    return env
+    pass
 
 
 def configure_gs_datastore(existing_env):
-    env = {}
-    # Set Google Cloud Storage as default datastore.
-    env["METAFLOW_DEFAULT_DATASTORE"] = "gs"
-    # Set Google Cloud Storage folder for datastore.
-    env["METAFLOW_DATASTORE_SYSROOT_GS"] = click.prompt(
-        cyan("[METAFLOW_DATASTORE_SYSROOT_GS]")
-        + " Google Cloud Storage folder for Metaflow artifact storage "
-        + "(Format: gs://<bucket>/<prefix>)",
-        default=existing_env.get("METAFLOW_DATASTORE_SYSROOT_GS"),
-        show_default=True,
-    )
-    return env
+    pass
 
 
 def configure_metadata_service(existing_env):
@@ -343,201 +223,19 @@ def configure_metadata_service(existing_env):
 
 
 def configure_azure_datastore_and_metadata(existing_env):
-    empty_profile = False
-    if not existing_env:
-        empty_profile = True
-    env = {}
-
-    # Configure Azure Blob Storage as the datastore.
-    use_azure_as_datastore = click.confirm(
-        "\nMetaflow can use "
-        + yellow("Azure Blob Storage as the storage backend")
-        + " for all code and data artifacts on "
-        + "Azure.\nAzure Blob Storage is a strict requirement if you "
-        + "intend to execute your flows on a Kubernetes cluster on Azure (AKS or self-managed)"
-        + ".\nWould you like to configure Azure Blob Storage "
-        + "as the default storage backend?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_DATASTORE", "") == "azure",
-        abort=False,
-    )
-    if use_azure_as_datastore:
-        env.update(configure_azure_datastore(existing_env))
-
-    # Configure Metadata service for tracking.
-    if click.confirm(
-        "\nMetaflow can use a "
-        + yellow("remote Metadata Service to track")
-        + " and persist flow execution metadata.\nConfiguring the "
-        "service is a requirement if you intend to schedule your "
-        "flows with Kubernetes on Azure (AKS or self-managed).\nWould you like to "
-        "configure the Metadata Service?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_METADATA", "") == "service",
-        abort=False,
-    ):
-        env.update(configure_metadata_service(existing_env))
-    return env
+    pass
 
 
 def configure_gs_datastore_and_metadata(existing_env):
-    empty_profile = False
-    if not existing_env:
-        empty_profile = True
-    env = {}
-
-    # Configure Google Cloud Storage as the datastore.
-    use_gs_as_datastore = click.confirm(
-        "\nMetaflow can use "
-        + yellow("Google Cloud Storage as the storage backend")
-        + " for all code and data artifacts on "
-        + "Google Cloud Storage.\nGoogle Cloud Storage is a strict requirement if you "
-        + "intend to execute your flows on a Kubernetes cluster on GCP (GKE or self-managed)"
-        + ".\nWould you like to configure Google Cloud Storage "
-        + "as the default storage backend?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_DATASTORE", "") == "gs",
-        abort=False,
-    )
-    if use_gs_as_datastore:
-        env.update(configure_gs_datastore(existing_env))
-
-    # Configure Metadata service for tracking.
-    if click.confirm(
-        "\nMetaflow can use a "
-        + yellow("remote Metadata Service to track")
-        + " and persist flow execution metadata.\nConfiguring the "
-        "service is a requirement if you intend to schedule your "
-        "flows with Kubernetes on GCP (GKE or self-managed).\nWould you like to "
-        "configure the Metadata Service?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_METADATA", "") == "service",
-        abort=False,
-    ):
-        env.update(configure_metadata_service(existing_env))
-    return env
+    pass
 
 
 def configure_aws_datastore_and_metadata(existing_env):
-    empty_profile = False
-    if not existing_env:
-        empty_profile = True
-    env = {}
-
-    # Configure Amazon S3 as the datastore.
-    use_s3_as_datastore = click.confirm(
-        "\nMetaflow can use "
-        + yellow("Amazon S3 as the storage backend")
-        + " for all code and data artifacts on "
-        + "AWS.\nAmazon S3 is a strict requirement if you "
-        + "intend to execute your flows on AWS Batch "
-        + "and/or schedule them on AWS Step "
-        + "Functions.\nWould you like to configure Amazon "
-        + "S3 as the default storage backend?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_DATASTORE", "") == "s3",
-        abort=False,
-    )
-    if use_s3_as_datastore:
-        env.update(configure_s3_datastore(existing_env))
-
-    # Configure Metadata service for tracking.
-    if click.confirm(
-        "\nMetaflow can use a "
-        + yellow("remote Metadata Service to track")
-        + " and persist flow execution metadata.\nConfiguring the "
-        "service is a requirement if you intend to schedule your "
-        "flows with AWS Step Functions.\nWould you like to "
-        "configure the Metadata Service?",
-        default=empty_profile
-        or existing_env.get("METAFLOW_DEFAULT_METADATA", "") == "service"
-        or "METAFLOW_SFN_IAM_ROLE" in env,
-        abort=False,
-    ):
-        env.update(configure_metadata_service(existing_env))
-    return env
+    pass
 
 
 def configure_aws_batch(existing_env):
-    empty_profile = False
-    if not existing_env:
-        empty_profile = True
-    env = {}
-
-    # Set AWS Batch Job Queue.
-    env["METAFLOW_BATCH_JOB_QUEUE"] = click.prompt(
-        cyan("[METAFLOW_BATCH_JOB_QUEUE]") + " AWS Batch Job Queue.",
-        default=existing_env.get("METAFLOW_BATCH_JOB_QUEUE"),
-        show_default=True,
-    )
-    # Set IAM role for AWS Batch jobs to assume.
-    env["METAFLOW_ECS_S3_ACCESS_IAM_ROLE"] = click.prompt(
-        cyan("[METAFLOW_ECS_S3_ACCESS_IAM_ROLE]")
-        + " IAM role for AWS Batch jobs to access AWS "
-        + "resources (Amazon S3 etc.).",
-        default=existing_env.get("METAFLOW_ECS_S3_ACCESS_IAM_ROLE"),
-        show_default=True,
-    )
-    # Set default Docker repository for AWS Batch jobs.
-    env["METAFLOW_BATCH_CONTAINER_REGISTRY"] = click.prompt(
-        cyan("[METAFLOW_BATCH_CONTAINER_REGISTRY]")
-        + yellow(" (optional)")
-        + " Default Docker image repository for AWS "
-        + "Batch jobs. If nothing is specified, "
-        + "dockerhub (hub.docker.com/) is "
-        + "used as default.",
-        default=existing_env.get("METAFLOW_BATCH_CONTAINER_REGISTRY", ""),
-        show_default=True,
-    )
-    # Set default Docker image for AWS Batch jobs.
-    env["METAFLOW_BATCH_CONTAINER_IMAGE"] = click.prompt(
-        cyan("[METAFLOW_BATCH_CONTAINER_IMAGE]")
-        + yellow(" (optional)")
-        + " Default Docker image for AWS Batch jobs. "
-        + "If nothing is specified, an appropriate "
-        + "python image is used as default.",
-        default=existing_env.get("METAFLOW_BATCH_CONTAINER_IMAGE", ""),
-        show_default=True,
-    )
-
-    # Configure AWS Step Functions for scheduling.
-    if click.confirm(
-        "\nMetaflow can "
-        + yellow("schedule your flows on AWS Step " "Functions")
-        + " and trigger them at a specific cadence using "
-        "Amazon EventBridge.\nTo support flows involving "
-        "foreach steps, you would need access to AWS "
-        "DynamoDB.\nWould you like to configure AWS Step "
-        "Functions for scheduling?",
-        default=empty_profile or "METAFLOW_SFN_IAM_ROLE" in existing_env,
-        abort=False,
-    ):
-        # Configure IAM role for AWS Step Functions.
-        env["METAFLOW_SFN_IAM_ROLE"] = click.prompt(
-            cyan("[METAFLOW_SFN_IAM_ROLE]")
-            + " IAM role for AWS Step Functions to "
-            + "access AWS resources (AWS Batch, "
-            + "AWS DynamoDB).",
-            default=existing_env.get("METAFLOW_SFN_IAM_ROLE"),
-            show_default=True,
-        )
-        # Configure IAM role for AWS Events Bridge.
-        env["METAFLOW_EVENTS_SFN_ACCESS_IAM_ROLE"] = click.prompt(
-            cyan("[METAFLOW_EVENTS_SFN_ACCESS_IAM_ROLE]")
-            + " IAM role for Amazon EventBridge to "
-            + "access AWS Step Functions.",
-            default=existing_env.get("METAFLOW_EVENTS_SFN_ACCESS_IAM_ROLE"),
-            show_default=True,
-        )
-        # Configure AWS DynamoDB Table for AWS Step Functions.
-        env["METAFLOW_SFN_DYNAMO_DB_TABLE"] = click.prompt(
-            cyan("[METAFLOW_SFN_DYNAMO_DB_TABLE]")
-            + " AWS DynamoDB table name for tracking "
-            + "AWS Step Functions execution metadata.",
-            default=existing_env.get("METAFLOW_SFN_DYNAMO_DB_TABLE"),
-            show_default=True,
-        )
-    return env
+    pass
 
 
 def check_kubernetes_client(ctx):
@@ -699,80 +397,17 @@ def configure_kubernetes(existing_env):
 
 def verify_aws_credentials(ctx):
     # Verify that the user has configured AWS credentials on their computer.
-    if not click.confirm(
-        "\nMetaflow relies on "
-        + yellow("AWS access credentials")
-        + " present on your computer to access resources on AWS."
-        "\nBefore proceeding further, please confirm that you "
-        "have already configured these access credentials on "
-        "this computer.",
-        default=True,
-    ):
-        echo(
-            "There are many ways to setup your AWS access credentials. You "
-            "can get started by following this guide: ",
-            nl=False,
-            fg="yellow",
-        )
-        echo(
-            "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html",
-            fg="cyan",
-        )
-        ctx.abort()
+    pass
 
 
 def verify_azure_credentials(ctx):
     # Verify that the user has configured AWS credentials on their computer.
-    if not click.confirm(
-        "\nMetaflow relies on "
-        + yellow("Azure access credentials")
-        + " present on your computer to access resources on Azure."
-        "\nBefore proceeding further, please confirm that you "
-        "have already configured these access credentials on "
-        "this computer.",
-        default=True,
-    ):
-        echo(
-            "There are many ways to setup your Azure access credentials. You "
-            "can get started by getting familiar with the following: ",
-            nl=False,
-            fg="yellow",
-        )
-        echo("")
-        echo(
-            "- https://docs.microsoft.com/en-us/cli/azure/authenticate-azure-cli",
-            fg="cyan",
-        )
-        echo(
-            "- https://docs.microsoft.com/en-us/cli/azure/azure-cli-configuration",
-            fg="cyan",
-        )
-        ctx.abort()
+    pass
 
 
 def verify_gcp_credentials(ctx):
     # Verify that the user has configured AWS credentials on their computer.
-    if not click.confirm(
-        "\nMetaflow relies on "
-        + yellow("GCP access credentials")
-        + " present on your computer to access resources on GCP."
-        "\nBefore proceeding further, please confirm that you "
-        "have already configured these access credentials on "
-        "this computer.",
-        default=True,
-    ):
-        echo(
-            "There are many ways to setup your GCP access credentials. You "
-            "can get started by getting familiar with the following: ",
-            nl=False,
-            fg="yellow",
-        )
-        echo("")
-        echo(
-            "- https://cloud.google.com/docs/authentication/provide-credentials-adc",
-            fg="cyan",
-        )
-        ctx.abort()
+    pass
 
 
 @configure.command(help="Configure metaflow to access Microsoft Azure.")
@@ -786,34 +421,7 @@ def verify_gcp_credentials(ctx):
 @click.pass_context
 def azure(ctx, profile):
     # Greet the user!
-    echo(
-        "Welcome to Metaflow! Follow the prompts to configure your installation.\n",
-        bold=True,
-    )
-
-    # Check for existing configuration.
-    if not confirm_overwrite_config(profile):
-        ctx.abort()
-
-    verify_azure_credentials(ctx)
-
-    existing_env = get_env(profile)
-
-    env = {}
-    env.update(configure_azure_datastore_and_metadata(existing_env))
-
-    persist_env({k: v for k, v in env.items() if v}, profile)
-
-    # Prompt user to also configure Kubernetes for compute if using azure
-    if env.get("METAFLOW_DEFAULT_DATASTORE") == "azure":
-        click.echo(
-            "\nFinal note! Metaflow can scale your flows by "
-            + yellow("executing your steps on Kubernetes.")
-            + "\nYou may use Azure Kubernetes Service (AKS)"
-            " or a self-managed Kubernetes cluster on Azure VMs."
-            + " If/when your Kubernetes cluster is ready for use,"
-            " please run 'metaflow configure kubernetes'.",
-        )
+    pass
 
 
 @configure.command(help="Configure metaflow to access Google Cloud Platform.")
@@ -827,34 +435,7 @@ def azure(ctx, profile):
 @click.pass_context
 def gcp(ctx, profile):
     # Greet the user!
-    echo(
-        "Welcome to Metaflow! Follow the prompts to configure your installation.\n",
-        bold=True,
-    )
-
-    # Check for existing configuration.
-    if not confirm_overwrite_config(profile):
-        ctx.abort()
-
-    verify_gcp_credentials(ctx)
-
-    existing_env = get_env(profile)
-
-    env = {}
-    env.update(configure_gs_datastore_and_metadata(existing_env))
-
-    persist_env({k: v for k, v in env.items() if v}, profile)
-
-    # Prompt user to also configure Kubernetes for compute if using Google Cloud Storage
-    if env.get("METAFLOW_DEFAULT_DATASTORE") == "gs":
-        click.echo(
-            "\nFinal note! Metaflow can scale your flows by "
-            + yellow("executing your steps on Kubernetes.")
-            + "\nYou may use Google Kubernetes Engine (GKE)"
-            " or a self-managed Kubernetes cluster on Google Compute Engine VMs."
-            + " If/when your Kubernetes cluster is ready for use,"
-            " please run 'metaflow configure kubernetes'.",
-        )
+    pass
 
 
 @configure.command(help="Configure metaflow to access self-managed AWS resources.")
@@ -868,40 +449,7 @@ def gcp(ctx, profile):
 @click.pass_context
 def aws(ctx, profile):
     # Greet the user!
-    echo(
-        "Welcome to Metaflow! Follow the prompts to configure your " "installation.\n",
-        bold=True,
-    )
-
-    # Check for existing configuration.
-    if not confirm_overwrite_config(profile):
-        ctx.abort()
-
-    verify_aws_credentials(ctx)
-
-    existing_env = get_env(profile)
-    empty_profile = False
-    if not existing_env:
-        empty_profile = True
-
-    env = {}
-    env.update(configure_aws_datastore_and_metadata(existing_env))
-
-    # Configure AWS Batch for compute if using S3
-    if env.get("METAFLOW_DEFAULT_DATASTORE") == "s3":
-        if click.confirm(
-            "\nMetaflow can scale your flows by "
-            + yellow("executing your steps on AWS Batch")
-            + ".\nAWS Batch is a strict requirement if you intend "
-            "to schedule your flows on AWS Step Functions.\nWould "
-            "you like to configure AWS Batch as your compute "
-            "backend?",
-            default=empty_profile or "METAFLOW_BATCH_JOB_QUEUE" in existing_env,
-            abort=False,
-        ):
-            env.update(configure_aws_batch(existing_env))
-
-    persist_env({k: v for k, v in env.items() if v}, profile)
+    pass
 
 
 @configure.command(help="Configure metaflow to use Kubernetes.")

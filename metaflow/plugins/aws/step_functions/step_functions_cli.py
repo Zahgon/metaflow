@@ -57,12 +57,7 @@ def cli():
 )
 @click.pass_obj
 def step_functions(obj, name=None):
-    obj.check(obj.graph, obj.flow, obj.environment, pylint=obj.pylint)
-    (
-        obj.state_machine_name,
-        obj.token_prefix,
-        obj.is_project,
-    ) = resolve_state_machine_name(obj, name)
+    pass
 
 
 @step_functions.command(
@@ -278,55 +273,7 @@ def check_metadata_service_version(obj):
 
 
 def resolve_state_machine_name(obj, name):
-    def attach_prefix(name: str):
-        if SFN_STATE_MACHINE_PREFIX is not None and (
-            not name.startswith(SFN_STATE_MACHINE_PREFIX)
-        ):
-            return SFN_STATE_MACHINE_PREFIX + "_" + name
-        return name
-
-    project = current.get("project_name")
-    obj._is_state_machine_name_hashed = False
-    if project:
-        if name:
-            raise MetaflowException(
-                "--name is not supported for @projects. " "Use --branch instead."
-            )
-        state_machine_name = attach_prefix(current.project_flow_name)
-        project_branch = to_bytes(".".join((project, current.branch_name)))
-        token_prefix = (
-            "mfprj-%s"
-            % to_unicode(base64.b32encode(sha1(project_branch).digest()))[:16]
-        )
-        is_project = True
-        # AWS Step Functions has a limit of 80 chars for state machine names.
-        # We truncate the state machine name if the computed name is greater
-        # than 60 chars and append a hashed suffix to ensure uniqueness.
-        if len(state_machine_name) > 60:
-            name_hash = to_unicode(
-                base64.b32encode(sha1(to_bytes(state_machine_name)).digest())
-            )[:16].lower()
-            state_machine_name = "%s-%s" % (state_machine_name[:60], name_hash)
-            obj._is_state_machine_name_hashed = True
-    else:
-        if name and VALID_NAME.search(name):
-            raise MetaflowException("Name '%s' contains invalid characters." % name)
-
-        state_machine_name = attach_prefix(name if name else current.flow_name)
-        token_prefix = state_machine_name
-        is_project = False
-
-        if len(state_machine_name) > 80:
-            msg = (
-                "The full name of the workflow:\n*%s*\nis longer than 80 "
-                "characters.\n\n"
-                "To deploy this workflow to AWS Step Functions, please "
-                "assign a shorter name\nusing the option\n"
-                "*step-functions --name <name> create*." % state_machine_name
-            )
-            raise StepFunctionsStateMachineNameTooLong(msg)
-
-    return state_machine_name, token_prefix.lower(), is_project
+    pass
 
 
 def make_flow(
@@ -615,63 +562,7 @@ def trigger(obj, run_id_file=None, deployer_attribute_file=None, **kwargs):
 def list_runs(
     obj, running=False, succeeded=False, failed=False, timed_out=False, aborted=False
 ):
-    states = []
-    if running:
-        states.append("RUNNING")
-    if succeeded:
-        states.append("SUCCEEDED")
-    if failed:
-        states.append("FAILED")
-    if timed_out:
-        states.append("TIMED_OUT")
-    if aborted:
-        states.append("ABORTED")
-    executions = StepFunctions.list(obj.state_machine_name, states)
-    found = False
-    for execution in executions:
-        found = True
-        if execution.get("stopDate"):
-            obj.echo(
-                "*sfn-{id}* "
-                "startedAt:'{startDate}' "
-                "stoppedAt:'{stopDate}' "
-                "*{status}*".format(
-                    id=execution["name"],
-                    status=execution["status"],
-                    startDate=execution["startDate"].replace(microsecond=0),
-                    stopDate=execution["stopDate"].replace(microsecond=0),
-                )
-            )
-        else:
-            obj.echo(
-                "*sfn-{id}* "
-                "startedAt:'{startDate}' "
-                "*{status}*".format(
-                    id=execution["name"],
-                    status=execution["status"],
-                    startDate=execution["startDate"].replace(microsecond=0),
-                )
-            )
-    if not found:
-        if len(states) > 0:
-            status = ""
-            for idx, state in enumerate(states):
-                if idx == 0:
-                    pass
-                elif idx == len(states) - 1:
-                    status += " and "
-                else:
-                    status += ", "
-                status += "*%s*" % state
-            obj.echo(
-                "No %s executions for *%s* found on AWS Step Functions."
-                % (status, obj.state_machine_name)
-            )
-        else:
-            obj.echo(
-                "No executions for *%s* found on AWS Step Functions."
-                % (obj.state_machine_name)
-            )
+    pass
 
 
 @step_functions.command(help="Delete a workflow")
@@ -684,23 +575,7 @@ def list_runs(
 @click.pass_obj
 def delete(obj, authorize=None):
     def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on AWS Step "
-            "Functions which was deployed by the user "
-            "*%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To delete this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you "
-            "have it, call this command:"
-        )
-        obj.echo("    step-functions delete --authorize MY_TOKEN", fg="green")
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more '
-            "information about production tokens."
-        )
+        pass
 
     validate_token(
         obj.state_machine_name, obj.token_prefix, authorize, _token_instructions
@@ -743,22 +618,7 @@ def delete(obj, authorize=None):
 @click.pass_obj
 def terminate(obj, run_id, authorize=None):
     def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on AWS Step Functions which was "
-            "deployed by the user *%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To terminate this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you have it, call "
-            "this command:"
-        )
-        obj.echo("    step-functions terminate --authorize MY_TOKEN RUN_ID", fg="green")
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more information '
-            "about production tokens."
-        )
+        pass
 
     validate_run_id(
         obj.state_machine_name, obj.token_prefix, authorize, run_id, _token_instructions

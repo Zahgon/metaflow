@@ -58,25 +58,12 @@ def get_tutorial_metadata(tutorial_path):
 
 
 def get_all_episodes():
-    episodes = []
-    for name in sorted(os.listdir(get_tutorials_dir())):
-        # Skip hidden files (like .gitignore)
-        if not name.startswith("."):
-            episodes.append(name)
-    return episodes
+    pass
 
 
 @tutorials.command(help="List the available episodes.")
 def list():
-    echo("Episodes:", fg="cyan", bold=True)
-    for name in get_all_episodes():
-        path = os.path.join(get_tutorials_dir(), name)
-        metadata = get_tutorial_metadata(path)
-        echo("* {0: <20} ".format(metadata["episode"]), fg="cyan", nl=False)
-        echo("- {0}".format(metadata["title"]))
-
-    echo("\nTo pull the episodes, type: ")
-    echo("metaflow tutorials pull", fg="cyan")
+    pass
 
 
 def validate_episode(episode):
@@ -92,7 +79,7 @@ def validate_episode(episode):
 
 
 def autocomplete_episodes(ctx, args, incomplete):
-    return [k for k in get_all_episodes() if incomplete in k]
+    pass
 
 
 @tutorials.command(help="Pull episodes " "into your current working directory.")
@@ -102,42 +89,7 @@ def autocomplete_episodes(ctx, args, incomplete):
     help="Optional episode name " "to pull only a single episode.",
 )
 def pull(episode):
-    tutorials_dir = get_tutorials_dir()
-    if not episode:
-        episodes = get_all_episodes()
-    else:
-        episodes = [episode]
-        # Validate that the list is valid.
-        for episode in episodes:
-            validate_episode(episode)
-    # Create destination `metaflow-tutorials` dir.
-    dst_parent = os.path.join(os.getcwd(), "metaflow-tutorials")
-    makedirs(dst_parent)
-
-    # Pull specified episodes.
-    for episode in episodes:
-        dst_dir = os.path.join(dst_parent, episode)
-        # Check if episode has already been pulled before.
-        if os.path.exists(dst_dir):
-            if click.confirm(
-                "Episode "
-                + click.style('"{0}"'.format(episode), fg="red")
-                + " has already been pulled before. Do you wish "
-                "to delete the existing version?"
-            ):
-                shutil.rmtree(dst_dir)
-            else:
-                continue
-        echo("Pulling episode ", nl=False)
-        echo('"{0}"'.format(episode), fg="cyan", nl=False)
-        # TODO: Is the following redundant?
-        echo(" into your current working directory.")
-        # Copy from (local) metaflow package dir to current.
-        src_dir = os.path.join(tutorials_dir, episode)
-        shutil.copytree(src_dir, dst_dir)
-
-    echo("\nTo know more about an episode, type:\n", nl=False)
-    echo("metaflow tutorials info [EPISODE]", fg="cyan")
+    pass
 
 
 @tutorials.command(help="Find out more about an episode.")

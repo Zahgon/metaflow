@@ -211,10 +211,7 @@ class MetaflowTask(object):
                 var=var,
                 parameter_ds=parameter_ds,
             ):
-                v = param.load_parameter(parameter_ds[var])
-                # Reset the parameter to just return the value now that we have loaded it
-                set_as_parameter(var, v)
-                return v
+                pass
 
             set_as_parameter(var, property_setter)
             all_vars.append(var)

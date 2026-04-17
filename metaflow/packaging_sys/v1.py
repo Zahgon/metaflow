@@ -236,10 +236,7 @@ class MetaflowCodeContentV1(MetaflowCodeContentV1Base):
         info: Dict[str, Any]
             The content of the INFO file
         """
-        info_file_path = os.path.join(self._other_dir, self._info_file)
-        if info_file_path in self._other_content:
-            raise MetaflowException("INFO file already present in the MF environment")
-        self._other_content[info_file_path] = json.dumps(info).encode("utf-8")
+        pass
 
     def add_config(self, config: Dict[str, Any]) -> None:
         """
@@ -250,10 +247,7 @@ class MetaflowCodeContentV1(MetaflowCodeContentV1Base):
         config: Dict[str, Any]
             The content of the CONFIG file
         """
-        config_file_path = os.path.join(self._other_dir, self._config_file)
-        if config_file_path in self._other_content:
-            raise MetaflowException("CONFIG file already present in the MF environment")
-        self._other_content[config_file_path] = json.dumps(config).encode("utf-8")
+        pass
 
     def add_module(self, module: ModuleType) -> None:
         """
@@ -264,61 +258,7 @@ class MetaflowCodeContentV1(MetaflowCodeContentV1Base):
         module_path: ModuleType
             The module to add
         """
-        name = module.__name__
-        debug.package_exec(f"Adding module {name} to the MF content")
-        # If the module is a single file, we handle this here by looking at __file__
-        # which will point to the single file. If it is an actual module, __path__
-        # will contain the path(s) to the module
-        if hasattr(module, "__file__") and module.__file__:
-            root_paths = [Path(module.__file__).resolve().as_posix()]
-        else:
-            root_paths = []
-            seen_path_values = set()
-            new_paths = module.__spec__.submodule_search_locations
-            while new_paths:
-                paths = new_paths
-                new_paths = []
-                for p in paths:
-                    if p in seen_path_values:
-                        continue
-                    if os.path.isdir(p):
-                        root_paths.append(Path(p).resolve().as_posix())
-                    elif p in sys.path_importer_cache:
-                        # We have a path hook that we likely need to call to get the actual path
-                        addl_spec = sys.path_importer_cache[p].find_spec(name)
-                        if (
-                            addl_spec is not None
-                            and addl_spec.submodule_search_locations
-                        ):
-                            new_paths.extend(addl_spec.submodule_search_locations)
-                    else:
-                        # This may not be as required since it is likely the importer cache has
-                        # everything already but just in case, we will also go through the
-                        # path hooks and see if we find another one
-                        for path_hook in sys.path_hooks:
-                            try:
-                                finder = path_hook(p)
-                                addl_spec = finder.find_spec(name)
-                                if (
-                                    addl_spec is not None
-                                    and addl_spec.submodule_search_locations
-                                ):
-                                    new_paths.extend(
-                                        addl_spec.submodule_search_locations
-                                    )
-                                    break
-                            except ImportError:
-                                continue
-                    seen_path_values.add(p)
-        self._modules[name] = _ModuleInfo(
-            name,
-            set(root_paths),
-            module,
-            False,  # This is not a Metaflow module (added by the user manually)
-        )
-        self._files_from_modules.update(
-            self._module_files(name, self._modules[name].root_paths)
-        )
+        pass
 
     def add_code_file(self, file_path: str, file_name: str) -> None:
         """
@@ -331,19 +271,7 @@ class MetaflowCodeContentV1(MetaflowCodeContentV1Base):
         file_name: str
             The path in the archive to add the code file to
         """
-        file_path = os.path.realpath(file_path)
-        debug.package_exec(
-            f"Adding code file {file_path} as {file_name} to the MF content"
-        )
-
-        if file_path in self._files and self._files[file_path] != os.path.join(
-            self._code_dir, file_name.lstrip("/")
-        ):
-            raise MetaflowException(
-                "File '%s' is already present in the MF content with a different name: '%s'"
-                % (file_path, self._files[file_path])
-            )
-        self._files[file_path] = os.path.join(self._code_dir, file_name.lstrip("/"))
+        pass
 
     def add_other_file(self, file_path: str, file_name: str) -> None:
         """
@@ -356,20 +284,7 @@ class MetaflowCodeContentV1(MetaflowCodeContentV1Base):
         file_name: str
             The path in the archive to add the file to
         """
-        file_path = os.path.realpath(file_path)
-        debug.package_exec(
-            f"Adding other file {file_path} as {file_name} to the MF content"
-        )
-        if file_path in self._other_files and self._other_files[
-            file_path
-        ] != os.path.join(self._other_dir, file_name.lstrip("/")):
-            raise MetaflowException(
-                "File %s is already present in the MF content with a different name: %s"
-                % (file_path, self._other_files[file_path])
-            )
-        self._other_files[file_path] = os.path.join(
-            self._other_dir, file_name.lstrip("/")
-        )
+        pass
 
     def _content(
         self, content_types: Optional[int] = None, generate_value: bool = False

@@ -71,7 +71,7 @@ class FlowDataStore(object):
 
     @property
     def datastore_root(self):
-        return self._storage_impl.datastore_root
+        pass
 
     def set_metadata_cache(self, cache):
         self._metadata_cache = cache

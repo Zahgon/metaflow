@@ -34,7 +34,7 @@ class StepFunctionsDeployer(DeployerImpl):
 
     @property
     def deployer_kwargs(self) -> Dict[str, Any]:
-        return self._deployer_kwargs
+        pass
 
     @staticmethod
     def deployed_flow_type() -> (

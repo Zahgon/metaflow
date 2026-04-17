@@ -70,7 +70,7 @@ class MutableStep:
         MutableFlow
             The flow that contains this step
         """
-        return self._mutable_container
+        pass
 
     @property
     def decorator_specs(
@@ -95,35 +95,7 @@ class MutableStep:
             A tuple containing the decorator name, it's fully qualified name,
             a list of positional arguments, and a dictionary of keyword arguments.
         """
-        for deco in self._my_step.decorators:
-            # 3.7 does not support yield foo, *bar syntax so we
-            # work around
-            r = [
-                deco.name,
-                "%s.%s"
-                % (
-                    deco.__class__.__module__,
-                    deco.__class__.__name__,
-                ),
-            ]
-            r.extend(deco.get_args_kwargs())
-            yield tuple(r)
-
-        for deco in self._my_step.wrappers:
-            r = [
-                UserStepDecoratorBase.get_decorator_name(deco.__class__),
-                deco.decorator_name,
-            ]
-            r.extend(deco.get_args_kwargs())
-            yield tuple(r)
-
-        for deco in self._my_step.config_decorators:
-            r = [
-                UserStepDecoratorBase.get_decorator_name(deco.__class__),
-                deco.decorator_name,
-            ]
-            r.extend(deco.get_args_kwargs())
-            yield tuple(r)
+        pass
 
     def add_decorator(
         self,

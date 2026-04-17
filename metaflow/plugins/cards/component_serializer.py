@@ -73,7 +73,7 @@ class ComponentStore:
     @property
     def layout_last_changed_on(self):
         """This property helps the CardComponentManager identify when the layout of the card has changed so that it can trigger a re-render of the card."""
-        return self._layout_last_changed_on
+        pass
 
     def _realtime_updateable_components(self):
         for c in self._component_map.values():
@@ -97,8 +97,7 @@ class ComponentStore:
         self._layout_last_changed_on = time.time()
 
     def _remove_component(self, component_id):
-        del self._component_map[component_id]
-        self._layout_last_changed_on = time.time()
+        pass
 
     def __iter__(self):
         return iter(self._component_map.values())
@@ -257,58 +256,14 @@ class CardComponentManager:
         self._components.clear()
 
     def _card_proc(self, mode, sync=False):
-        self._card_creator.create(**self._card_creator_args, mode=mode, sync=sync)
+        pass
 
     def refresh(self, data=None, force=False):
-        self._latest_user_data = data
-        nu = time.time()
-        first_render = True if self._last_render == 0 else False
-
-        if nu - self._last_refresh < self._refresh_interval:
-            # rate limit refreshes: silently ignore requests that
-            # happen too frequently
-            return
-        self._last_refresh = nu
-
-        # This block of code will render the card in `render_runtime` mode when:
-        # 1. refresh is called with `force=True`
-        # 2. Layout of the components in the card has changed. i.e. The actual elements in the component array have changed.
-        # 3. The last time the card was rendered was more the minimum interval after which they should be rendered.
-        last_rendered_before_minimum_interval = (
-            nu - self._last_refresh
-        ) > RUNTIME_CARD_RENDER_INTERVAL
-        layout_has_changed = (
-            self._last_layout_change != self.components.layout_last_changed_on
-            or self._last_layout_change is None
-        )
-        if force or last_rendered_before_minimum_interval or layout_has_changed:
-            self._render_seq += 1
-            self._last_render = nu
-            self._card_proc("render_runtime")
-            # The below `if not first_render` condition is a special case for the following scenario:
-            # Lets assume the case that the user is only doing `current.card.append` followed by `refresh`.
-            # In this case, there will be no process executed in `refresh` mode since `layout_has_changed`
-            # will always be true and as a result there will be no data update that informs the UI of the RELOAD_TOKEN change.
-            # This will cause the UI to seek for the data update object but will constantly find None. So if it is not
-            # the first render then we should also have a `refresh` call followed by a `render_runtime` call so
-            # that the UI can always be updated with the latest data.
-            if not first_render:
-                # For the general case, the CardCreator's ProcessManager run's the `refresh` / `render_runtime` in a asynchronous manner.
-                # Due to this when the `render_runtime` call is happening, an immediately subsequent call to `refresh` will not be able to
-                # execute since the card-process manager will be busy executing the `render_runtime` call and ignore the `refresh` call.
-                # Hence we need to pass the `sync=True` argument to the `refresh` call so that the `refresh` call is executed synchronously and waits for the
-                # `render_runtime` call to finish.
-                self._card_proc("refresh", sync=True)
-            # We set self._last_layout_change so that when self._last_layout_change is not the same
-            # as `self.components.layout_last_changed_on`, then the component array itself
-            # has been modified. So we should force a re-render of the card.
-            self._last_layout_change = self.components.layout_last_changed_on
-        else:
-            self._card_proc("refresh")
+        pass
 
     @property
     def components(self):
-        return self._components
+        pass
 
     def _warning(self, message):
         msg = "[@card WARNING] %s" % message
@@ -767,27 +722,7 @@ class CardComponentCollector:
     @property
     def components(self):
         # FIXME: document
-        if self._default_editable_card is None:
-            if len(self._card_component_store) == 1:
-                card_type = list(self._cards_meta.values())[0]["type"]
-                _warning_msg = [
-                    "Card of type `%s` is not an editable card." % card_type,
-                    "Components list will not be updated and `current.card.components` will not work for any call during this runtime execution.",
-                    "Please use an editable card",  # todo : link to documentation
-                ]
-            else:
-                _warning_msg = [
-                    "`current.card.components` cannot disambiguate between multiple @card decorators.",
-                    "Components list will not be accessible and `current.card.components` will not work for any call during this runtime execution.",
-                    "To fix this set the `id` argument in all @card when using multiple @card decorators over a single @step and reference `current.card[ID].components`",  # todo : Add Link to documentation
-                    "to update/access the appropriate card component.",
-                ]
-            if not self._warned_once["components"]:
-                self._warning(" ".join(_warning_msg))
-                self._warned_once["components"] = True
-            return
-
-        return self._card_component_store[self._default_editable_card].components
+        pass
 
     def clear(self):
         # FIXME: document
@@ -796,10 +731,7 @@ class CardComponentCollector:
 
     def refresh(self, *args, **kwargs):
         # FIXME: document
-        if self._default_editable_card is not None:
-            self._card_component_store[self._default_editable_card].refresh(
-                *args, **kwargs
-            )
+        pass
 
     def _get_latest_data(self, card_uuid, final=False, mode=None):
         """

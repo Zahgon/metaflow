@@ -22,30 +22,13 @@ _included_file_type = "<class 'metaflow.includefile.IncludedFile'>"
 
 def only_if_not_done(f):
     @wraps(f)
-    def method(self, *args, **kwargs):
-        if self._is_done_set:
-            raise MetaflowInternalError(
-                "Tried to write to datastore "
-                "(method %s) after it was marked "
-                ".done()" % f.__name__
-            )
-        return f(self, *args, **kwargs)
-
-    return method
+    pass
 
 
 def require_mode(mode):
     def wrapper(f):
         @wraps(f)
-        def method(self, *args, **kwargs):
-            if mode is not None and self._mode != mode:
-                raise MetaflowInternalError(
-                    "Attempting a datastore operation '%s' requiring mode '%s' "
-                    "but have mode '%s'" % (f.__name__, mode, self._mode)
-                )
-            return f(self, *args, **kwargs)
-
-        return method
+        pass
 
     return wrapper
 
@@ -206,11 +189,11 @@ class TaskDataStore(object):
 
     @property
     def run_id(self):
-        return self._run_id
+        pass
 
     @property
     def step_name(self):
-        return self._step_name
+        pass
 
     @property
     def task_id(self):
@@ -218,23 +201,19 @@ class TaskDataStore(object):
 
     @property
     def attempt(self):
-        return self._attempt
+        pass
 
     @property
     def ds_metadata(self):
-        return {"objects": self._objects.copy(), "info": self._info.copy()}
+        pass
 
     @property
     def pathspec_index(self):
-        idxstr = ",".join(map(str, (f.index for f in self["_foreach_stack"])))
-        if "_iteration_stack" in self:
-            itrstr = ",".join(map(str, (f for f in self["_iteration_stack"])))
-            return "%s/%s[%s][%s]" % (self._run_id, self._step_name, idxstr, itrstr)
-        return "%s/%s[%s]" % (self._run_id, self._step_name, idxstr)
+        pass
 
     @property
     def parent_datastore(self):
-        return self._parent
+        pass
 
     @require_mode(None)
     def get_log_location(self, logprefix, stream):
@@ -459,32 +438,15 @@ class TaskDataStore(object):
         Iterator[(string, int)] :
             An iterator over sizes retrieved.
         """
-        for name in names:
-            info = self._info.get(name)
-            if info["type"] == _included_file_type:
-                sz = self[name].size
-            else:
-                sz = info.get("size", 0)
-            yield name, sz
+        pass
 
     @require_mode("r")
     def get_legacy_log_size(self, stream):
-        name = self._metadata_name_for_attempt("%s.log" % stream)
-        path = self._storage_impl.path_join(self._path, name)
-
-        return self._storage_impl.size_file(path)
+        pass
 
     @require_mode("r")
     def get_log_size(self, logsources, stream):
-        def _path(s):
-            # construct path for fetching of a single log source
-            _p = self._metadata_name_for_attempt(self._get_log_location(s, stream))
-            return self._storage_impl.path_join(self._path, _p)
-
-        paths = list(map(_path, logsources))
-        sizes = [self._storage_impl.size_file(p) for p in paths]
-
-        return sum(size for size in sizes if size is not None)
+        pass
 
     @only_if_not_done
     @require_mode("w")
@@ -837,33 +799,7 @@ class TaskDataStore(object):
 
     @require_mode("d")
     def scrub_logs(self, logsources, stream, attempt_override=None):
-        path_logsources = {
-            self._metadata_name_for_attempt(
-                self._get_log_location(s, stream),
-                attempt_override=attempt_override,
-            ): s
-            for s in logsources
-        }
-
-        # Legacy log paths
-        legacy_log = self._metadata_name_for_attempt(
-            "%s.log" % stream, attempt_override
-        )
-        path_logsources[legacy_log] = stream
-
-        existing_paths = [
-            path
-            for path in path_logsources.keys()
-            if self.has_metadata(path, add_attempt=False)
-        ]
-
-        # Replace log contents with [REDACTED source stream]
-        to_store_dict = {
-            path: bytes("[REDACTED %s %s]" % (path_logsources[path], stream), "utf-8")
-            for path in existing_paths
-        }
-
-        self._save_file(to_store_dict, add_attempt=False, allow_overwrite=True)
+        pass
 
     @require_mode("r")
     def load_log_legacy(self, stream, attempt_override=None):
@@ -928,17 +864,7 @@ class TaskDataStore(object):
 
     @require_mode("r")
     def format(self, **kwargs):
-        def lines():
-            for k, v in self.to_dict(**kwargs).items():
-                if self._info[k]["type"] == _included_file_type:
-                    sz = self[k].size
-                else:
-                    sz = self._info[k]["size"]
-                yield k, "*{key}* [size: {size} type: {type}] = {value}".format(
-                    key=k, value=v, size=sz, type=self._info[k]["type"]
-                )
-
-        return "\n".join(line for k, line in sorted(lines()))
+        pass
 
     @require_mode(None)
     def __contains__(self, name):

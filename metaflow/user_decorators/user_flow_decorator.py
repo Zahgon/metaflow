@@ -38,14 +38,7 @@ class FlowMutatorMeta(type):
         # classes that do not have any subclasses registered.
         @classmethod
         def do_unregister(cls_, **_kwargs):
-            for base in cls_.__bases__:
-                if isinstance(base, FlowMutatorMeta):
-                    # If the base is a FlowMutatorMeta, we unregister it
-                    # so that we don't have any decorators that are not the
-                    # most derived one.
-                    mcs._all_registered_decorators.remove(base.decorator_name)
-                    # Also make sure we don't register again
-                    mcs._do_not_register.add(base.decorator_name)
+            pass
 
         cls.__init_subclass__ = do_unregister
         mcs._all_registered_decorators.insert(cls.decorator_name, cls)
@@ -94,8 +87,7 @@ class FlowMutatorMeta(type):
         Optional[str]
             The minimally unique classpath name if found, None otherwise.
         """
-        mcs._check_init()
-        return mcs._all_registered_decorators.unique_prefix_for_type(decorator_type)
+        pass
 
     @classmethod
     def _check_init(mcs):

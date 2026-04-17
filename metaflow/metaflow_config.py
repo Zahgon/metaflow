@@ -708,11 +708,7 @@ try:
                 def _new_get_pinned_conda_libs(
                     python_version, datastore_type, f1=globals()[n], f2=o
                 ):
-                    d1 = f1(python_version, datastore_type)
-                    d2 = f2(python_version, datastore_type)
-                    for k, v in d2.items():
-                        d1[k] = v if k not in d1 else ",".join([d1[k], v])
-                    return d1
+                    pass
 
                 globals()[n] = _new_get_pinned_conda_libs
             elif n == "TOGGLE_DECOSPECS":
@@ -725,10 +721,7 @@ try:
                 # Extension provides additional Click type mappings for Runner API
                 # Merge extension's types with base types
                 def _new_get_click_to_python_types(f1=globals()[n], f2=o):
-                    d1 = f1()
-                    d2 = f2()
-                    d1.update(d2)
-                    return d1
+                    pass
 
                 globals()[n] = _new_get_click_to_python_types
             elif not n.startswith("__") and not isinstance(o, types.ModuleType):

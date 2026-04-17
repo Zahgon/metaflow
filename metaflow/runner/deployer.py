@@ -183,17 +183,7 @@ class TriggeredRun(object):
         TimeoutError
             If the `run` is not available within the specified timeout.
         """
-        start_time = time.time()
-        while True:
-            if self.run is not None:
-                return self.run
-
-            if timeout is not None and (time.time() - start_time) > timeout:
-                raise TimeoutError(
-                    "Timed out waiting for the run object to become available."
-                )
-
-            time.sleep(check_interval)
+        pass
 
     @property
     def run(self) -> Optional["metaflow.Run"]:

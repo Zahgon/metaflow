@@ -23,10 +23,7 @@ def post_fork():
 def cli(name: str):
     def cli_wrap(func):
         @wraps(func)
-        def wrapper_func(*args, **kwargs):
-            return func(*args, **kwargs)
-
-        return wrapper_func
+        pass
 
     return cli_wrap
 

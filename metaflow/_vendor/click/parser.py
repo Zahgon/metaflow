@@ -147,7 +147,7 @@ class Option(object):
 
     @property
     def takes_value(self):
-        return self.action in ("store", "append")
+        pass
 
     def process(self, value, state):
         if self.action == "store":

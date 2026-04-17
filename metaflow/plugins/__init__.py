@@ -191,7 +191,7 @@ process_plugins(globals())
 
 
 def get_plugin_cli():
-    return resolve_plugins("cli")
+    pass
 
 
 def get_plugin_cli_path():
@@ -203,7 +203,7 @@ def get_runner_cli():
 
 
 def get_runner_cli_path():
-    return resolve_plugins("runner_cli", path_only=True)
+    pass
 
 
 STEP_DECORATORS = resolve_plugins("step_decorator")

@@ -224,50 +224,15 @@ class SpinRuntime(object):
         """
         Returns the split index, caching the result after the first access.
         """
-        if self._split_index is None:
-            self._split_index = getattr(self._spin_task, "index", None)
-
-        return self._split_index
+        pass
 
     @property
     def input_paths(self):
-        def _format_input_paths(task_pathspec, attempt):
-            _, run_id, step_name, task_id = task_pathspec.split("/")
-            return f"{run_id}/{step_name}/{task_id}/{attempt}"
-
-        if self._input_paths:
-            return self._input_paths
-
-        if self._step_func.name == "start":
-            from metaflow import Step
-
-            flow_name, run_id, _, _ = self._spin_pathspec.split("/")
-            task = Step(
-                f"{flow_name}/{run_id}/_parameters", _namespace_check=False
-            ).task
-            self._input_paths = [
-                _format_input_paths(task.pathspec, task.current_attempt)
-            ]
-        else:
-            parent_tasks = self._spin_task.parent_tasks
-            self._input_paths = [
-                _format_input_paths(t.pathspec, t.current_attempt) for t in parent_tasks
-            ]
-        return self._input_paths
+        pass
 
     @property
     def whitelist_decorators(self):
-        if self._skip_decorators:
-            self._whitelist_decorators = []
-            return self._whitelist_decorators
-        if self._whitelist_decorators:
-            return self._whitelist_decorators
-        self._whitelist_decorators = [
-            deco
-            for deco in self._step_func.decorators
-            if any(deco.name.startswith(prefix) for prefix in SPIN_ALLOWED_DECORATORS)
-        ]
-        return self._whitelist_decorators
+        pass
 
     def _new_task(self, step, input_paths=None, **kwargs):
         return Task(
@@ -507,7 +472,7 @@ class NativeRuntime(object):
 
     @property
     def run_id(self):
-        return self._run_id
+        pass
 
     def persist_constants(self, task_id=None):
         self._params_task = self._new_task("_parameters", task_id=task_id)
@@ -576,54 +541,7 @@ class NativeRuntime(object):
         generate_task_obj,
         verbose=False,
     ):
-        try:
-            new_task_id = task_id
-            if generate_task_obj:
-                task = self._new_task(step_name, pathspec_index=pathspec_index)
-                if ubf_context:
-                    task.ubf_context = ubf_context
-                new_task_id = task.task_id
-                self._cloned_tasks.append(task)
-                self._ran_or_scheduled_task_index.add(cloned_task_pathspec_index)
-                task_pathspec = "{}/{}/{}".format(self._run_id, step_name, new_task_id)
-            else:
-                task_pathspec = "{}/{}/{}".format(self._run_id, step_name, new_task_id)
-                Task.clone_pathspec_mapping[task_pathspec] = "{}/{}/{}".format(
-                    self._clone_run_id, step_name, task_id
-                )
-            if verbose:
-                self._logger(
-                    "Cloning task from {}/{}/{}/{} to {}/{}/{}/{}".format(
-                        self._flow.name,
-                        self._clone_run_id,
-                        step_name,
-                        task_id,
-                        self._flow.name,
-                        self._run_id,
-                        step_name,
-                        new_task_id,
-                    ),
-                    system_msg=True,
-                )
-            clone_task_helper(
-                self._flow.name,
-                self._clone_run_id,
-                self._run_id,
-                step_name,
-                task_id,  # origin_task_id
-                new_task_id,
-                self._flow_datastore,
-                self._metadata,
-                origin_ds_set=self._origin_ds_set,
-            )
-            self._finished[(step_name, finished_tuple, iteration_tuple)] = task_pathspec
-            self._is_cloned[task_pathspec] = True
-        except Exception as e:
-            self._logger(
-                "Cloning {}/{}/{}/{} failed with error: {}".format(
-                    self._flow.name, self._clone_run_id, step_name, task_id, str(e)
-                )
-            )
+        pass
 
     def clone_original_run(self, generate_task_obj=False, verbose=True):
         self._logger(
@@ -1960,18 +1878,11 @@ class Task(object):
 
     @property
     def results(self):
-        if self._results_ds:
-            return self._results_ds
-        else:
-            self._results_ds = self._flow_datastore.get_task_datastore(
-                self.run_id, self.step, self.task_id
-            )
-            return self._results_ds
+        pass
 
     @property
     def task_index(self):
-        _, task_index = self.results.pathspec_index.split("/")
-        return task_index
+        pass
 
     @property
     def finished_id(self):
@@ -1979,20 +1890,15 @@ class Task(object):
         # Index already identifies the task within the foreach and loop.
         # We will remove foreach value so that it is easier to
         # identify siblings within a foreach.
-        foreach_stack_tuple = tuple(
-            [s._replace(value=0) for s in self.results["_foreach_stack"]]
-        )
-        # _iteration_stack requires a fallback, as it does not exist for runs before v2.17.4
-        iteration_stack_tuple = tuple(self.results.get("_iteration_stack", []))
-        return (self.step, foreach_stack_tuple, iteration_stack_tuple)
+        pass
 
     @property
     def is_cloned(self):
-        return self._is_cloned
+        pass
 
     @property
     def should_skip_cloning(self):
-        return self._should_skip_cloning
+        pass
 
     def persist(self, flow):
         # this is used to persist parameters before the start step
@@ -2045,7 +1951,7 @@ class TruncatedBuffer(object):
                 self._eof = True
 
     def get_bytes(self):
-        return self._buffer.getvalue()
+        pass
 
     def get_buffer(self):
         self._buffer.seek(0)

@@ -52,14 +52,7 @@ class UserStepDecoratorMeta(type):
         # classes that do not have any subclasses registered.
         @classmethod
         def do_unregister(cls_, **_kwargs):
-            for base in cls_.__bases__:
-                if isinstance(base, UserStepDecoratorMeta):
-                    # If the base is a UserStepDecoratorMeta, we unregister it
-                    # so that we don't have any decorators that are not the
-                    # most derived one.
-                    mcs._all_registered_decorators.remove(base.decorator_name)
-                    # Also make sure we don't register again
-                    mcs._do_not_register.add(base.decorator_name)
+            pass
 
         cls.__init_subclass__ = do_unregister
         mcs._all_registered_decorators.insert(cls.decorator_name, cls)
@@ -119,8 +112,7 @@ class UserStepDecoratorMeta(type):
         Optional[str]
             The minimally unique classpath name if found, None otherwise.
         """
-        mcs._check_init()
-        return mcs._all_registered_decorators.unique_prefix_for_type(decorator_type)
+        pass
 
     @classmethod
     def _check_init(mcs):
@@ -516,7 +508,7 @@ class UserStepDecorator(UserStepDecoratorBase):
             a dictionary if it should be skipped and the values passed in used as
             the arguments to the self.next call.
         """
-        return getattr(self, "_skip_step", False)
+        pass
 
     @skip_step.setter
     def skip_step(self, value: Union[bool, Dict[str, Any]]):
@@ -531,7 +523,7 @@ class UserStepDecorator(UserStepDecoratorBase):
         value: Union[bool, Dict[str, Any]]
             True/False or a dictionary with the keys valid in the `self.next` call.
         """
-        self._skip_step = value
+        pass
 
 
 def user_step_decorator(*args, **kwargs):

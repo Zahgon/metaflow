@@ -31,16 +31,7 @@ class BatchClient(object):
         )
 
     def unfinished_jobs(self):
-        queues = self.active_job_queues()
-        return (
-            job
-            for queue in queues
-            for status in ["SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING"]
-            for page in self._client.get_paginator("list_jobs").paginate(
-                jobQueue=queue, jobStatus=status
-            )
-            for job in page["jobSummaryList"]
-        )
+        pass
 
     def describe_jobs(self, job_ids):
         for jobIds in [job_ids[i : i + 100] for i in range(0, len(job_ids), 100)]:
@@ -48,17 +39,13 @@ class BatchClient(object):
                 yield jobs
 
     def describe_job_queue(self, job_queue):
-        paginator = self._client.get_paginator("describe_job_queues").paginate(
-            jobQueues=[job_queue], maxResults=1
-        )
-        return paginator.paginate()["jobQueues"][0]
+        pass
 
     def job(self):
         return BatchJob(self._client)
 
     def attach_job(self, job_id):
-        job = RunningJob(job_id, self._client)
-        return job.update()
+        pass
 
     def region(self):
         return self._client._client_config.region_name
@@ -654,19 +641,7 @@ class Throttle(object):
 
     def __call__(self, func):
         def wrapped(*args, **kwargs):
-            now = time.time()
-            if self._now is None or (now - self._now > self._wait):
-                self._now = now
-                try:
-                    func(*args, **kwargs)
-                    self._reset()
-                except TriableException as ex:
-                    self._tries_left -= 1
-                    if self._tries_left == 0:
-                        raise ex.ex
-                    self._wait = (self.delta_in_secs * 1.2) ** (
-                        self.num_tries - self._tries_left
-                    ) + random.randint(0, 3 * self.delta_in_secs)
+            pass
 
         return wrapped
 
@@ -717,7 +692,7 @@ class RunningJob(object):
 
     @property
     def id(self):
-        return self._id
+        pass
 
     @property
     def info(self):
@@ -735,59 +710,44 @@ class RunningJob(object):
 
     @property
     def status(self):
-        if not self.is_done:
-            self.update()
-        return self.info["status"]
+        pass
 
     @property
     def status_reason(self):
-        return self.info.get("statusReason")
+        pass
 
     @property
     def created_at(self):
-        return self.info["createdAt"]
+        pass
 
     @property
     def stopped_at(self):
-        return self.info.get("stoppedAt", 0)
+        pass
 
     @property
     def is_done(self):
-        if self.stopped_at == 0:
-            self.update()
-        return self.stopped_at > 0
+        pass
 
     @property
     def is_running(self):
-        return self.status == "RUNNING"
+        pass
 
     @property
     def is_successful(self):
-        return self.status == "SUCCEEDED"
+        pass
 
     @property
     def is_crashed(self):
         # TODO: Check statusmessage to find if the job crashed instead of failing
-        return self.status == "FAILED"
+        pass
 
     @property
     def reason(self):
-        if "container" in self.info:
-            # single-node job
-            return self.info["container"].get("reason")
-        else:
-            # multinode
-            return self.info["statusReason"]
+        pass
 
     @property
     def status_code(self):
-        if not self.is_done:
-            self.update()
-        if "container" in self.info:
-            return self.info["container"].get("exitCode")
-        else:
-            # multinode
-            return self.info["attempts"][-1]["container"].get("exitCode")
+        pass
 
     def kill(self):
         if not self.is_done:

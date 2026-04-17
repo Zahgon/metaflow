@@ -151,14 +151,6 @@ def handle_executor_exceptions(func):
     """
 
     def inner_function(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        except BrokenStorageExecutorError:
-            # This is fatal. So we bail ASAP.
-            # We also don't want to log, because KeyboardInterrupt on worker processes
-            # also take us here, so it's going to be "normal" user operation most of the
-            # time.
-            # BrokenExecutor parents both BrokenThreadPool and BrokenProcessPool.
-            sys.exit(1)
+        pass
 
     return inner_function

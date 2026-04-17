@@ -146,7 +146,7 @@ def dump_module_info(all_packages=None, pkgs_per_extension_point=None):
 
 
 def get_extensions_in_dir(d):
-    return _get_extension_packages(ignore_info_file=True, restrict_to_directories=[d])
+    pass
 
 
 def extension_info(packages=None):
@@ -1062,21 +1062,7 @@ class _AliasLoader(Loader):
         self._orig = orig
 
     def create_module(self, spec):
-        _ext_debug(
-            "Loading aliased module '%s' at '%s' " % (str(self._orig), spec.name)
-        )
-        if isinstance(self._orig, str):
-            try:
-                return importlib.import_module(self._orig)
-            except ImportError:
-                raise ImportError(
-                    "No module found '%s' (aliasing '%s')" % (spec.name, self._orig)
-                )
-        elif isinstance(self._orig, types.ModuleType):
-            # We are aliasing a module, so we just return that one
-            return self._orig
-        else:
-            return super().create_module(spec)
+        pass
 
     def exec_module(self, module):
         # Override the name to make it a bit nicer. We keep the old name so that
@@ -1100,12 +1086,7 @@ class _OrigLoader(Loader):
         self._previously_loaded_parent_module = previously_loaded_parent_module
 
     def create_module(self, spec):
-        _ext_debug(
-            "Loading original module '%s' (will be loaded at '%s'); spec is %s"
-            % (spec.name, self._fullname, str(spec))
-        )
-        self._orig_name = spec.name
-        return self._orig_loader.create_module(spec)
+        pass
 
     def exec_module(self, module):
         try:

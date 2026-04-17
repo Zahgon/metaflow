@@ -74,10 +74,7 @@ def method_cache(method, cache_wrapper=None):
 
     def wrapper(self, *args, **kwargs):
         # it's the first call, replace the method with a cached, bound method
-        bound_method = types.MethodType(method, self)
-        cached_method = cache_wrapper(bound_method)
-        setattr(self, method.__name__, cached_method)
-        return cached_method(*args, **kwargs)
+        pass
 
     # Support cache clear even before cache has been created.
     wrapper.cache_clear = lambda: None
@@ -98,7 +95,6 @@ def pass_none(func):
 
     @functools.wraps(func)
     def wrapper(param, *args, **kwargs):
-        if param is not None:
-            return func(param, *args, **kwargs)
+        pass
 
     return wrapper

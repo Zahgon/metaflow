@@ -84,7 +84,7 @@ class FoldedCase(str):
 
     def in_(self, other):
         "Does self appear in other?"
-        return self in FoldedCase(other)
+        pass
 
     # cache lower since it's likely to be called frequently.
     @method_cache

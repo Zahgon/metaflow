@@ -22,13 +22,10 @@ class MetadataProviderMeta(type):
         return type.__new__(metaname, classname, bases, attrs)
 
     def _get_info(classobject):
-        if not classobject._INFO:
-            classobject._INFO = classobject.default_info()
-        return classobject._INFO
+        pass
 
     def _set_info(classobject, val):
-        v = classobject.compute_info(val)
-        classobject._INFO = v
+        pass
 
     def __init__(classobject, classname, bases, attrs):
         classobject._INFO = None
@@ -39,11 +36,7 @@ class MetadataProviderMeta(type):
 # From https://stackoverflow.com/questions/22409430/portable-meta-class-between-python2-and-python3
 def with_metaclass(mcls):
     def decorator(cls):
-        body = vars(cls).copy()
-        # clean out class body
-        body.pop("__dict__", None)
-        body.pop("__weakref__", None)
-        return mcls(cls.__name__, cls.__bases__, body)
+        pass
 
     return decorator
 
@@ -102,7 +95,7 @@ class MetadataProvider(object):
         str :
             Value to be set to INFO
         """
-        return ""
+        pass
 
     @classmethod
     def default_info(cls):

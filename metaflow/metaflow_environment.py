@@ -83,7 +83,7 @@ class MetaflowEnvironment(object):
               - content: path to the file to include
               - arcname: path relative to the config directory in the package
         """
-        return []
+        pass
 
     def pylint_config(self):
         """
@@ -107,7 +107,7 @@ class MetaflowEnvironment(object):
         -------
         str : Information printed and returned to the user
         """
-        return "Local environment"
+        pass
 
     def _get_download_code_package_cmd(self, code_package_url, datastore_type):
         """Return a command that downloads the code package from the datastore. We use various

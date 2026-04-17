@@ -217,7 +217,7 @@ def _make_method(method_type, connection, class_name, name, doc):
         return __call__
 
     def method(_self, *args, **kwargs):
-        return fwd_request(_self, OP_CALLATTR, name, *args, **kwargs)
+        pass
 
     def static_method(connection, class_name, name, *args, **kwargs):
         return connection.stub_request(
@@ -469,11 +469,7 @@ def create_class(
             )
 
         def _do_str(self):
-            text = self._exception_str
-            text += "\n\n===== Remote (on server) traceback =====\n"
-            text += self._exception_tb
-            text += "========================================\n"
-            return text
+            pass
 
         class_dict["__exception_str__"] = _do_str
         class_dict["__exception_repr__"] = lambda self: self._exception_repr

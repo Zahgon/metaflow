@@ -128,27 +128,15 @@ class CardServerOptions:
         self._parent_conn, self._child_conn = Pipe()
 
     def refresh_run(self):
-        if not self.follow_new_runs:
-            return False
-        if not self.parent_conn.poll():
-            return False
-        run_id = self.parent_conn.recv()
-        if run_id is None:
-            return False
-        namespace(None)
-        try:
-            self.run_object = self.RunClass(f"{self.flow_name}/{run_id}")
-            return True
-        except MetaflowNotFound:
-            return False
+        pass
 
     @property
     def parent_conn(self):
-        return self._parent_conn
+        pass
 
     @property
     def child_conn(self):
-        return self._child_conn
+        pass
 
 
 def cards_for_task(
@@ -177,25 +165,7 @@ def cards_for_run(
     card_id=None,
     max_cards=20,
 ):
-    curr_idx = 0
-    for step in run_object.steps():
-        for task in step.tasks():
-            if only_running and task.finished:
-                continue
-            card_generator = cards_for_task(
-                flow_datastore,
-                task.pathspec,
-                card_type=card_type,
-                card_hash=card_hash,
-                card_id=card_id,
-            )
-            if card_generator is None:
-                continue
-            for card in card_generator:
-                curr_idx += 1
-                if curr_idx >= max_cards:
-                    raise StopIteration
-                yield task.pathspec, card
+    pass
 
 
 class CardViewerRoutes(BaseHTTPRequestHandler):
@@ -205,76 +175,10 @@ class CardViewerRoutes(BaseHTTPRequestHandler):
     run_watcher: RunWatcher = None
 
     def do_GET(self):
-        try:
-            _, path = self.path.split("/", 1)
-            try:
-                prefix, suffix = path.split("/", 1)
-            except:
-                prefix = path
-                suffix = None
-        except:
-            prefix = None
-        if prefix in self.ROUTES:
-            self.ROUTES[prefix](self, suffix)
-        else:
-            self._response(open(VIEWER_PATH).read().encode("utf-8"))
+        pass
 
     def get_runinfo(self, suffix):
-        run_id_changed = self.card_options.refresh_run()
-        if run_id_changed:
-            self.log_message(
-                "RunID changed in the background to %s"
-                % self.card_options.run_object.pathspec
-            )
-            _ClickLogger(
-                "RunID changed in the background to %s"
-                % self.card_options.run_object.pathspec,
-                fg="blue",
-            )
-
-        if self.card_options.run_object is None:
-            self._response(
-                {"status": "No Run Found", "flow": self.card_options.flow_name},
-                code=404,
-                is_json=True,
-            )
-            return
-
-        task_card_generator = cards_for_run(
-            self.card_options.flow_datastore,
-            self.card_options.run_object,
-            self.card_options.only_running,
-            max_cards=self.card_options.max_cards,
-        )
-        flow_name = self.card_options.run_object.parent.id
-        run_id = self.card_options.run_object.id
-        cards = []
-        for pathspec, card in task_card_generator:
-            step, task = pathspec.split("/")[-2:]
-            _task = self.card_options.run_object[step][task]
-            task_finished = True if _task.finished else False
-            cards.append(
-                dict(
-                    task=pathspec,
-                    label="%s/%s %s" % (step, task, card.hash),
-                    card_object=dict(
-                        hash=card.hash,
-                        type=card.type,
-                        path=card.path,
-                        id=card.id,
-                    ),
-                    finished=task_finished,
-                    card="%s/%s" % (pathspec, card.hash),
-                )
-            )
-        resp = {
-            "status": "ok",
-            "flow": flow_name,
-            "run_id": run_id,
-            "cards": cards,
-            "poll_interval": self.card_options.poll_interval,
-        }
-        self._response(resp, is_json=True)
+        pass
 
     def get_card(self, suffix):
         _suffix = urlparse(self.path).path
@@ -356,31 +260,8 @@ class CardViewerRoutes(BaseHTTPRequestHandler):
 
 
 def _is_debug_mode():
-    debug_flag = os.environ.get("METAFLOW_DEBUG_CARD_SERVER")
-    if debug_flag is None:
-        return False
-    return debug_flag.lower() in ["true", "1"]
+    pass
 
 
 def create_card_server(card_options: CardServerOptions, port, ctx_obj):
-    CardViewerRoutes.card_options = card_options
-    global _ClickLogger
-    _ClickLogger = ctx_obj.echo
-    if card_options.follow_new_runs:
-        CardViewerRoutes.run_watcher = RunWatcher(
-            card_options.flow_name, card_options.child_conn
-        )
-        CardViewerRoutes.run_watcher.start()
-    server_addr = ("", port)
-    ctx_obj.echo(
-        "Starting card server on port %d " % (port),
-        fg="green",
-        bold=True,
-    )
-    # Disable logging if not in debug mode
-    if not _is_debug_mode():
-        CardViewerRoutes.log_request = lambda *args, **kwargs: None
-        CardViewerRoutes.log_message = lambda *args, **kwargs: None
-
-    server = ThreadingHTTPServer(server_addr, CardViewerRoutes)
-    server.serve_forever()
+    pass

@@ -36,28 +36,16 @@ class CLIArgs(object):
 
     @property
     def top_kwargs(self):
-        return self._top_kwargs
+        pass
 
     @property
     def step_kwargs(self):
-        return self._step_kwargs
+        pass
 
     def step_command(
         self, executable, script, step_name, top_kwargs=None, step_kwargs=None
     ):
-        cmd = [executable, "-u", script]
-        if top_kwargs is None:
-            top_kwargs = self._top_kwargs
-        if step_kwargs is None:
-            step_kwargs = self._step_kwargs
-
-        top_args_list = list(self._options(top_kwargs))
-        cmd.extend(top_args_list)
-        cmd.extend(["step", step_name])
-        step_args_list = list(self._options(step_kwargs))
-        cmd.extend(step_args_list)
-
-        return cmd
+        pass
 
     @staticmethod
     def _options(mapping):

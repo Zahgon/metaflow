@@ -50,13 +50,7 @@ class CollectionCheckStrategy(Enum):
     ALL_ITEMS = auto()
 
     def iterate_samples(self, collection: Collection[T]) -> Collection[T]:
-        if self is CollectionCheckStrategy.FIRST_ITEM:
-            if len(collection):
-                return [next(iter(collection))]
-            else:
-                return ()
-        else:
-            return collection
+        pass
 
 
 @dataclass

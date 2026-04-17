@@ -138,5 +138,4 @@ def pip_tags(python_version, mamba_platform, freetheaded=False):
 
 def parse_filename_from_url(url):
     # Separate method as it might require additional checks for the parsing.
-    filename = url.split("/")[-1]
-    return unquote(filename)
+    pass

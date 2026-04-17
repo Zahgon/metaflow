@@ -45,10 +45,7 @@ def cli_main():
     import os
 
     def is_file_or_pipe(arg):
-        if not os.path.exists(arg) or os.path.isdir(arg):
-            parser.error("The file {0} does not exist!".format(arg))
-        else:
-            return arg
+        pass
 
     def is_dir(arg):
         if not os.path.isdir(arg):

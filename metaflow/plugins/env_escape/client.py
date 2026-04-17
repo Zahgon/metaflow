@@ -311,7 +311,7 @@ class Client(object):
         return self._config_dir
 
     def get_exports(self):
-        return self._export_info
+        pass
 
     def get_exception_deserializer(self, name):
         cannonical_name = get_canonical_name(name, self._aliases)
@@ -499,7 +499,7 @@ class Client(object):
         return self._proxied_classes[name]
 
     def can_pickle(self, obj):
-        return getattr(obj, "___connection___", None) == self
+        pass
 
     def pickle_object(self, obj):
         # This function is called to pickle obj to be transferred back to the

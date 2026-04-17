@@ -16,14 +16,7 @@ def cli():
 def package(obj, timeout):
     # Prepare the package before any of the sub-commands are invoked.
     # We explicitly will *not* upload it to the datastore.
-    obj.package = MetaflowPackage(
-        obj.flow,
-        obj.environment,
-        obj.echo,
-        suffixes=obj.package_suffixes,
-        flow_datastore=None,
-    )
-    obj.package_op_timeout = timeout
+    pass
 
 
 @package.command(help="Output information about the code package.")
@@ -42,17 +35,7 @@ def info(obj):
 )
 @click.pass_obj
 def list(obj, archive=False):
-    _ = obj.package.blob_with_timeout(timeout=obj.package_op_timeout)
-    # We now have all the information about the blob
-    obj.echo(
-        "Files included in the code package (change with --package-suffixes):",
-        fg="magenta",
-        bold=False,
-    )
-    if archive:
-        obj.echo_always("\n".join(path for _, path in obj.package.path_tuples()))
-    else:
-        obj.echo_always("\n".join(path for path, _ in obj.package.path_tuples()))
+    pass
 
 
 @package.command(help="Save the current code package to a file.")

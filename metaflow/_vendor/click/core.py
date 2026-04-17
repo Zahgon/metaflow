@@ -147,11 +147,7 @@ def iter_params_for_processing(invocation_order, declaration_order):
     """
 
     def sort_key(item):
-        try:
-            idx = invocation_order.index(item)
-        except ValueError:
-            idx = float("inf")
-        return (not item.is_eager, idx)
+        pass
 
     return sorted(declaration_order, key=sort_key)
 
@@ -500,12 +496,7 @@ class Context(object):
         information on the help page.  It's automatically created by
         combining the info names of the chain of contexts to the root.
         """
-        rv = ""
-        if self.info_name is not None:
-            rv = self.info_name
-        if self.parent is not None:
-            rv = "{} {}".format(self.parent.command_path, rv)
-        return rv.lstrip()
+        pass
 
     def find_root(self):
         """Finds the outermost context."""
@@ -946,9 +937,7 @@ class Command(BaseCommand):
             return
 
         def show_help(ctx, param, value):
-            if value and not ctx.resilient_parsing:
-                echo(ctx.get_help(), color=ctx.color)
-                ctx.exit()
+            pass
 
         return Option(
             help_options,
@@ -1161,20 +1150,7 @@ class MultiCommand(Command):
         :param replace: if set to `True` an already existing result
                         callback will be removed.
         """
-
-        def decorator(f):
-            old_callback = self.result_callback
-            if old_callback is None or replace:
-                self.result_callback = f
-                return f
-
-            def function(__value, *args, **kwargs):
-                return f(old_callback(__value, *args, **kwargs), *args, **kwargs)
-
-            self.result_callback = rv = update_wrapper(function, f)
-            return rv
-
-        return decorator
+        pass
 
     def format_commands(self, ctx, formatter):
         """Extra format methods for multi methods that adds all the commands
@@ -1359,9 +1335,7 @@ class Group(MultiCommand):
         from .decorators import command
 
         def decorator(f):
-            cmd = command(*args, **kwargs)(f)
-            self.add_command(cmd)
-            return cmd
+            pass
 
         return decorator
 
@@ -1374,9 +1348,7 @@ class Group(MultiCommand):
         from .decorators import group
 
         def decorator(f):
-            cmd = group(*args, **kwargs)(f)
-            self.add_command(cmd)
-            return cmd
+            pass
 
         return decorator
 
@@ -1401,7 +1373,7 @@ class CommandCollection(MultiCommand):
 
     def add_source(self, multi_cmd):
         """Adds a new multi command to the chain dispatcher."""
-        self.sources.append(multi_cmd)
+        pass
 
     def get_command(self, ctx, cmd_name):
         for source in self.sources:
@@ -1512,7 +1484,7 @@ class Parameter(object):
         """Returns the human readable name of this parameter.  This is the
         same as the name for options, but the metavar for arguments.
         """
-        return self.name
+        pass
 
     def make_metavar(self):
         if self.metavar is not None:
@@ -1989,9 +1961,7 @@ class Argument(Parameter):
 
     @property
     def human_readable_name(self):
-        if self.metavar is not None:
-            return self.metavar
-        return self.name.upper()
+        pass
 
     def make_metavar(self):
         if self.metavar is not None:

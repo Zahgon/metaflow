@@ -43,6 +43,6 @@ def render_safely(func):
 
     # expects a renderer func
     def ret_func(self, *args, **kwargs):
-        return _render_component_safely(self, func, True, *args, **kwargs)
+        pass
 
     return ret_func

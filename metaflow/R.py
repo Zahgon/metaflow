@@ -16,27 +16,15 @@ R_VERSION_CODE = None
 
 
 def call_r(func_name, args):
-    R_FUNCTIONS[func_name](*args)
+    pass
 
 
 def get_r_func(func_name):
-    return R_FUNCTIONS[func_name]
+    pass
 
 
 def package_paths():
-    if R_PACKAGE_PATHS is not None:
-        root = R_PACKAGE_PATHS["package"]
-        prefixlen = len("%s/" % root.rstrip("/"))
-        for path, dirs, files in os.walk(R_PACKAGE_PATHS["package"]):
-            if "/." in path:
-                continue
-            for fname in files:
-                if fname[0] == ".":
-                    continue
-                p = os.path.join(path, fname)
-                yield p, os.path.join("metaflow-r", p[prefixlen:])
-        flow = R_PACKAGE_PATHS["flow"]
-        yield flow, os.path.basename(flow)
+    pass
 
 
 def entrypoint():
@@ -67,9 +55,7 @@ def r_version_code():
 
 
 def working_dir():
-    if use_r():
-        return R_PACKAGE_PATHS["wd"]
-    return None
+    pass
 
 
 def load_module_from_path(module_name: str, path: str):

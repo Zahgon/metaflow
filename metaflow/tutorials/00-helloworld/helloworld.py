@@ -25,8 +25,7 @@ class HelloFlow(FlowSpec):
         A step for metaflow to introduce itself.
 
         """
-        print("Metaflow says: Hi!")
-        self.next(self.end)
+        pass
 
     @step
     def end(self):

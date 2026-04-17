@@ -79,23 +79,7 @@ class TimeoutDecorator(StepDecorator):
         signal.alarm(0)
 
     def _sigalrm_handler(self, signum, frame):
-        def pretty_print_stack():
-            for line in traceback.format_stack():
-                if "timeout_decorator.py" not in line:
-                    for part in line.splitlines():
-                        yield ">  %s" % part
-
-        msg = (
-            "Step {step_name} timed out after {hours} hours, "
-            "{minutes} minutes, {seconds} seconds".format(
-                step_name=self.step_name, **self.attributes
-            )
-        )
-        self.logger(msg)
-        raise TimeoutException(
-            "%s\nStack when the timeout was raised:\n%s"
-            % (msg, "\n".join(pretty_print_stack()))
-        )
+        pass
 
 
 def get_run_time_limit_for_task(step_decos):

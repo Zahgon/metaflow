@@ -122,7 +122,7 @@ class Sectioned:
 
     @staticmethod
     def valid(line):
-        return line and not line.startswith('#')
+        pass
 
 
 class DeprecatedTuple:
@@ -197,18 +197,15 @@ class EntryPoint(DeprecatedTuple):
 
     @property
     def module(self):
-        match = self.pattern.match(self.value)
-        return match.group('module')
+        pass
 
     @property
     def attr(self):
-        match = self.pattern.match(self.value)
-        return match.group('attr')
+        pass
 
     @property
     def extras(self):
-        match = self.pattern.match(self.value)
-        return list(re.finditer(r'\w+', match.group('extras') or ''))
+        pass
 
     def _for(self, dist):
         vars(self).update(dist=dist)
@@ -291,11 +288,7 @@ class DeprecatedList(list):
     )
 
     def _wrap_deprecated_method(method_name: str):  # type: ignore
-        def wrapped(self, *args, **kwargs):
-            self._warn()
-            return getattr(super(), method_name)(*args, **kwargs)
-
-        return wrapped
+        pass
 
     for method_name in [
         '__setitem__',
@@ -361,7 +354,7 @@ class EntryPoints(DeprecatedList):
         """
         Return the set of all names of all entry points.
         """
-        return {ep.name for ep in self}
+        pass
 
     @property
     def groups(self):
@@ -459,8 +452,7 @@ class SelectableGroups(Deprecated, dict):
         """
         Reconstruct a list of all entrypoints from the groups.
         """
-        groups = super(Deprecated, self).values()
-        return EntryPoints(itertools.chain.from_iterable(groups))
+        pass
 
     @property
     def groups(self):
@@ -473,7 +465,7 @@ class SelectableGroups(Deprecated, dict):
         >>> SelectableGroups().names
         set()
         """
-        return self._all.names
+        pass
 
     def select(self, **params):
         if not params:
@@ -489,8 +481,7 @@ class PackagePath(pathlib.PurePosixPath):
             return stream.read()
 
     def read_binary(self):
-        with self.locate().open('rb') as stream:
-            return stream.read()
+        pass
 
     def locate(self):
         """Return a path-like object for this path"""
@@ -566,7 +557,7 @@ class Distribution:
         :param path: a string or path-like object
         :return: a concrete Distribution instance for the path
         """
-        return PathDistribution(pathlib.Path(path))
+        pass
 
     @staticmethod
     def _discover_resolvers():
@@ -578,15 +569,7 @@ class Distribution:
 
     @classmethod
     def _local(cls, root='.'):
-        from pep517 import build, meta
-
-        system = build.compat_system(root)
-        builder = functools.partial(
-            meta.build,
-            source_dir=root,
-            system=system,
-        )
-        return PathDistribution(zipp.Path(meta.build_as_zip(builder)))
+        pass
 
     @property
     def metadata(self) -> _meta.PackageMetadata:
@@ -613,7 +596,7 @@ class Distribution:
     @property
     def _normalized_name(self):
         """Return a normalized version of the name."""
-        return Prepared.normalize(self.name)
+        pass
 
     @property
     def version(self):
@@ -635,34 +618,20 @@ class Distribution:
         missing.
         Result may be empty if the metadata exists but is empty.
         """
-
-        def make_file(name, hash=None, size_str=None):
-            result = PackagePath(name)
-            result.hash = FileHash(hash) if hash else None
-            result.size = int(size_str) if size_str else None
-            result.dist = self
-            return result
-
-        @pass_none
-        def make_files(lines):
-            return list(starmap(make_file, csv.reader(lines)))
-
-        return make_files(self._read_files_distinfo() or self._read_files_egginfo())
+        pass
 
     def _read_files_distinfo(self):
         """
         Read the lines of RECORD
         """
-        text = self.read_text('RECORD')
-        return text and text.splitlines()
+        pass
 
     def _read_files_egginfo(self):
         """
         SOURCES.txt might contain literal commas, so wrap each line
         in quotes.
         """
-        text = self.read_text('SOURCES.txt')
-        return text and map('"{}"'.format, text.splitlines())
+        pass
 
     @property
     def requires(self):
@@ -803,9 +772,7 @@ class FastPath:
 
     @property
     def mtime(self):
-        with suppress(OSError):
-            return os.stat(self.root).st_mtime
-        self.lookup.cache_clear()
+        pass
 
     @method_cache
     def lookup(self, mtime):
@@ -899,19 +866,15 @@ class MetadataPathFinder(NullFinder, DistributionFinder):
         (or all names if ``None`` indicated) along the paths in the list
         of directories ``context.path``.
         """
-        found = self._search_paths(context.name, context.path)
-        return map(PathDistribution, found)
+        pass
 
     @classmethod
     def _search_paths(cls, name, paths):
         """Find metadata directories in paths heuristically."""
-        prepared = Prepared(name)
-        return itertools.chain.from_iterable(
-            path.search(prepared) for path in map(FastPath, paths)
-        )
+        pass
 
     def invalidate_caches(cls):
-        FastPath.__new__.cache_clear()
+        pass
 
 
 class PathDistribution(Distribution):
@@ -943,15 +906,10 @@ class PathDistribution(Distribution):
         Performance optimization: where possible, resolve the
         normalized name from the file system path.
         """
-        stem = os.path.basename(str(self._path))
-        return self._name_from_stem(stem) or super()._normalized_name
+        pass
 
     def _name_from_stem(self, stem):
-        name, ext = os.path.splitext(stem)
-        if ext not in ('.dist-info', '.egg-info'):
-            return
-        name, sep, rest = stem.partition('-')
-        return name
+        pass
 
 
 def distribution(distribution_name):
@@ -1021,7 +979,7 @@ def files(distribution_name):
     :param distribution_name: The name of the distribution package to query.
     :return: List of files composing the distribution.
     """
-    return distribution(distribution_name).files
+    pass
 
 
 def requires(distribution_name):
@@ -1044,20 +1002,12 @@ def packages_distributions() -> Mapping[str, List[str]]:
     >>> all(isinstance(dist, collections.abc.Sequence) for dist in pkgs.values())
     True
     """
-    pkg_to_dist = collections.defaultdict(list)
-    for dist in distributions():
-        for pkg in _top_level_declared(dist) or _top_level_inferred(dist):
-            pkg_to_dist[pkg].append(dist.metadata['Name'])
-    return dict(pkg_to_dist)
+    pass
 
 
 def _top_level_declared(dist):
-    return (dist.read_text('top_level.txt') or '').split()
+    pass
 
 
 def _top_level_inferred(dist):
-    return {
-        f.parts[0] if len(f.parts) > 1 else f.with_suffix('').name
-        for f in always_iterable(dist.files)
-        if f.suffix == ".py"
-    }
+    pass

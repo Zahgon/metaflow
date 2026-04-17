@@ -37,10 +37,7 @@ def safecall(func):
     """Wraps a function so that it swallows exceptions."""
 
     def wrapper(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        except Exception:
-            pass
+        pass
 
     return wrapper
 
@@ -120,18 +117,7 @@ class LazyFile(object):
         a :exc:`FileError`.  Not handling this error will produce an error
         that Click shows.
         """
-        if self._f is not None:
-            return self._f
-        try:
-            rv, self.should_close = open_stream(
-                self.name, self.mode, self.encoding, self.errors, atomic=self.atomic
-            )
-        except (IOError, OSError) as e:  # noqa: E402
-            from .exceptions import FileError
-
-            raise FileError(self.name, hint=get_streerror(e))
-        self._f = rv
-        return rv
+        pass
 
     def close(self):
         """Closes the underlying file, no matter what."""
@@ -142,8 +128,7 @@ class LazyFile(object):
         """This function only closes the file if it was opened by the lazy
         file wrapper.  For instance this will never close stdin.
         """
-        if self.should_close:
-            self.close()
+        pass
 
     def __enter__(self):
         return self

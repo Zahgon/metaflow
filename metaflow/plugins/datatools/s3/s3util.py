@@ -35,47 +35,7 @@ def get_s3_client(s3_role_arn=None, s3_session_vars=None, s3_client_params=None)
 # decorator to retry functions that access S3
 def aws_retry(f):
     def retry_wrapper(self, *args, **kwargs):
-        last_exc = None
-        for i in range(S3_RETRY_COUNT + 1):
-            try:
-                ret = f(self, *args, **kwargs)
-                if TEST_S3_RETRY and i == 0:
-                    raise Exception(
-                        "TEST_S3_RETRY env var set. "
-                        "Pretending that an S3 op failed. "
-                        "This is not a real failure."
-                    )
-                else:
-                    return ret
-            except MetaflowException as ex:
-                # MetaflowExceptions are not related to AWS, don't retry
-                raise
-            except Exception as ex:
-                try:
-                    function_name = f.func_name
-                except AttributeError:
-                    function_name = f.__name__
-                if TEST_S3_RETRY and i == 0:
-                    # This is applicable when this code is being tested
-                    sys.stderr.write(
-                        "[WARNING] S3 datastore operation %s failed (%s). "
-                        "Retrying %d more times..\n"
-                        % (function_name, ex, S3_RETRY_COUNT - i)
-                    )
-                if i + 1 > RETRY_WARNING_THRESHOLD:
-                    # In a real failure, print this warning message only after a certain
-                    # amount of retries
-                    sys.stderr.write(
-                        "[WARNING] S3 datastore operation %s failed (%s). "
-                        "Retrying %d more times..\n"
-                        % (function_name, ex, S3_RETRY_COUNT - i)
-                    )
-                self.reset_client(hard_reset=True)
-                last_exc = ex
-                # exponential backoff for real failures
-                if not (TEST_S3_RETRY and i == 0):
-                    time.sleep(2**i + random.randint(0, 5))
-        raise last_exc
+        pass
 
     return retry_wrapper
 

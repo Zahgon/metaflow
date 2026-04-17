@@ -687,7 +687,7 @@ class Kubernetes(object):
         return job
 
     def create_k8sjob(self, job):
-        return job.create()
+        pass
 
     def wait(self, stdout_location, stderr_location, echo=None):
         def update_delay(secs_since_start):
@@ -733,13 +733,7 @@ class Kubernetes(object):
         self._output_final_logs = False
 
         def _has_updates():
-            if self._job.is_running:
-                return True
-            # Make sure to output final tail for a job that has finished.
-            if not self._output_final_logs:
-                self._output_final_logs = True
-                return True
-            return False
+            pass
 
         tail_logs(
             prefix=prefix(),

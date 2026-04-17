@@ -105,15 +105,7 @@ def descend_object(object: str, options: Iterable[str]):
     # Returns true if:
     #  - options contains a prefix of object
     #  - the component after the prefix does not start with _
-    for opt in options:
-        new_object = object.removeprefix(opt)
-        if len(new_object) == len(object):
-            # There was no prefix, so we continue
-            continue
-        # Using [1] to skip the inevitable "."
-        if len(new_object) == 0 or new_object[1] != "_":
-            return True
-    return False
+    pass
 
 
 def parse_params_from_doc(doc: str) -> Tuple[List[inspect.Parameter], bool]:

@@ -38,26 +38,7 @@ class ArgoWorkflowsTriggeredRun(TriggeredRun):
         bool
             True if the command was successful, False otherwise.
         """
-        _, run_id = self.pathspec.split("/")
-
-        # every subclass needs to have `self.deployer_kwargs`
-        command = get_lower_level_group(
-            self.deployer.api,
-            self.deployer.top_level_kwargs,
-            self.deployer.TYPE,
-            self.deployer.deployer_kwargs,
-        ).suspend(run_id=run_id, **kwargs)
-
-        pid = self.deployer.spm.run_command(
-            [sys.executable, *command],
-            env=self.deployer.env_vars,
-            cwd=self.deployer.cwd,
-            show_output=self.deployer.show_output,
-        )
-
-        command_obj = self.deployer.spm.get(pid)
-        command_obj.sync_wait()
-        return command_obj.process.returncode == 0
+        pass
 
     def unsuspend(self, **kwargs) -> bool:
         """
@@ -73,26 +54,7 @@ class ArgoWorkflowsTriggeredRun(TriggeredRun):
         bool
             True if the command was successful, False otherwise.
         """
-        _, run_id = self.pathspec.split("/")
-
-        # every subclass needs to have `self.deployer_kwargs`
-        command = get_lower_level_group(
-            self.deployer.api,
-            self.deployer.top_level_kwargs,
-            self.deployer.TYPE,
-            self.deployer.deployer_kwargs,
-        ).unsuspend(run_id=run_id, **kwargs)
-
-        pid = self.deployer.spm.run_command(
-            [sys.executable, *command],
-            env=self.deployer.env_vars,
-            cwd=self.deployer.cwd,
-            show_output=self.deployer.show_output,
-        )
-
-        command_obj = self.deployer.spm.get(pid)
-        command_obj.sync_wait()
-        return command_obj.process.returncode == 0
+        pass
 
     def terminate(self, **kwargs) -> bool:
         """
@@ -148,13 +110,7 @@ class ArgoWorkflowsTriggeredRun(TriggeredRun):
         TimeoutError
             If the workflow does not complete within the specified timeout period.
         """
-        start_time = time.time()
-        while self.is_running:
-            if timeout is not None and (time.time() - start_time) > timeout:
-                raise TimeoutError(
-                    "Workflow did not complete within specified timeout."
-                )
-            time.sleep(check_interval)
+        pass
 
     @property
     def is_running(self):
@@ -167,11 +123,7 @@ class ArgoWorkflowsTriggeredRun(TriggeredRun):
             True if the workflow status is either 'Pending' or 'Running',
             False otherwise.
         """
-        workflow_status = self.status
-        # full list of all states present here:
-        # https://github.com/argoproj/argo-workflows/blob/main/pkg/apis/workflow/v1alpha1/workflow_types.go#L54
-        # we only consider non-terminal states to determine if the workflow has not finished
-        return workflow_status is not None and workflow_status in ["Pending", "Running"]
+        pass
 
     @property
     def status(self) -> Optional[str]:
@@ -184,16 +136,7 @@ class ArgoWorkflowsTriggeredRun(TriggeredRun):
             The status of the workflow considering the run object, or None if
             the status could not be retrieved.
         """
-        from metaflow.plugins.argo.argo_workflows_cli import (
-            get_status_considering_run_object,
-        )
-
-        flow_name, run_id = self.pathspec.split("/")
-        name = run_id[5:]
-        status = ArgoWorkflows.get_workflow_status(flow_name, name)
-        if status is not None:
-            return get_status_considering_run_object(status, self.run)
-        return None
+        pass
 
 
 class ArgoWorkflowsDeployedFlow(DeployedFlow):
@@ -357,13 +300,7 @@ class ArgoWorkflowsDeployedFlow(DeployedFlow):
         str, optional
             The production token, None if it cannot be retrieved.
         """
-        try:
-            _, production_token = ArgoWorkflows.get_existing_deployment(
-                self.deployer.name
-            )
-            return production_token
-        except TypeError:
-            return None
+        pass
 
     def delete(self, **kwargs) -> bool:
         """

@@ -422,7 +422,7 @@ class MetaflowObject(object):
             return iter([])
 
     def _iter_filter(self, x):
-        return True
+        pass
 
     def _filtered_children(self, *tags):
         """
@@ -437,11 +437,11 @@ class MetaflowObject(object):
 
     def _ipython_key_completions_(self):
         """Returns available options for ipython auto-complete."""
-        return [child.id for child in self._filtered_children()]
+        pass
 
     @classmethod
     def _url_token(cls):
-        return "%ss" % cls._NAME
+        pass
 
     def is_in_namespace(self) -> bool:
         """
@@ -454,7 +454,7 @@ class MetaflowObject(object):
         bool
             Whether or not the object is in the current namespace
         """
-        return self._is_in_namespace(current_namespace)
+        pass
 
     def _is_in_namespace(self, ns: str) -> bool:
         """
@@ -548,41 +548,13 @@ class MetaflowObject(object):
         return bool(self._get_child(id))
 
     def _unpickle_284(self, data):
-        if len(data) != 3:
-            raise MetaflowInternalError(
-                "Unexpected size of array: {}".format(len(data))
-            )
-        pathspec, attempt, namespace_check = data
-        self.__init__(
-            pathspec=pathspec, attempt=attempt, _namespace_check=namespace_check
-        )
+        pass
 
     def _unpickle_2124(self, data):
-        if len(data) != 4:
-            raise MetaflowInternalError(
-                "Unexpected size of array: {}".format(len(data))
-            )
-        pathspec, attempt, ns, namespace_check = data
-        self.__init__(
-            pathspec=pathspec,
-            attempt=attempt,
-            _namespace_check=namespace_check,
-            _current_namespace=ns,
-        )
+        pass
 
     def _unpickle_21227(self, data):
-        if len(data) != 5:
-            raise MetaflowInternalError(
-                "Unexpected size of array: {}".format(len(data))
-            )
-        pathspec, attempt, md, ns, namespace_check = data
-        self.__init__(
-            pathspec=pathspec,
-            attempt=attempt,
-            _namespace_check=namespace_check,
-            _current_metadata=md,
-            _current_namespace=ns,
-        )
+        pass
 
     _UNPICKLE_FUNC = {
         "2.8.4": _unpickle_284,
@@ -654,7 +626,7 @@ class MetaflowObject(object):
         Set[str]
             Tags associated with the object
         """
-        return self._tags
+        pass
 
     @property
     def system_tags(self) -> FrozenSet[str]:
@@ -666,7 +638,7 @@ class MetaflowObject(object):
         Set[str]
             System tags associated with the object
         """
-        return self._system_tags
+        pass
 
     @property
     def user_tags(self) -> FrozenSet[str]:
@@ -678,7 +650,7 @@ class MetaflowObject(object):
         Set[str]
             User tags associated with the object
         """
-        return self._user_tags
+        pass
 
     @property
     def created_at(self) -> datetime:
@@ -693,7 +665,7 @@ class MetaflowObject(object):
         datetime
             Date time of this object's creation.
         """
-        return self._created_at
+        pass
 
     @property
     def origin_pathspec(self) -> Optional[str]:
@@ -704,33 +676,7 @@ class MetaflowObject(object):
             str, optional
                 pathspec of the origin object from which current object was cloned.
         """
-        origin_pathspec = None
-        if self._NAME == "run":
-            latest_step = next(self.steps())
-            if latest_step and latest_step.task:
-                # If we had a step
-                task = latest_step.task
-                origin_run_id = [
-                    m.value for m in task.metadata if m.name == "origin-run-id"
-                ]
-                if origin_run_id:
-                    origin_pathspec = "%s/%s" % (self.parent.id, origin_run_id[0])
-        else:
-            parent_pathspec = self.parent.origin_pathspec if self.parent else None
-            if parent_pathspec:
-                my_id = self.id
-                origin_task_id = None
-                if self._NAME == "task":
-                    origin_task_id = [
-                        m.value for m in self.metadata if m.name == "origin-task-id"
-                    ]
-                    if origin_task_id:
-                        my_id = origin_task_id[0]
-                    else:
-                        my_id = None
-                if my_id is not None:
-                    origin_pathspec = "%s/%s" % (parent_pathspec, my_id)
-        return origin_pathspec
+        pass
 
     @property
     def parent(self) -> Optional["MetaflowObject"]:
@@ -742,22 +688,7 @@ class MetaflowObject(object):
         MetaflowObject, optional
             The parent of this object
         """
-        if self._NAME == "flow":
-            return None
-        # Compute parent from pathspec and cache it.
-        if self._parent is None:
-            pathspec = self.pathspec
-            parent_pathspec = pathspec[: pathspec.rfind("/")]
-            # Only artifacts and tasks have attempts right now, so we get the
-            # right parent if we are an artifact.
-            attempt_to_pass = self._attempt if self._NAME == "artifact" else None
-            # We can skip the namespace check because if self._NAME = 'run',
-            # the parent object is guaranteed to be in namespace.
-            # Otherwise the check is moot for Flow since parent is singular.
-            self._parent = _CLASSES[self._PARENT_CLASS](
-                parent_pathspec, attempt=attempt_to_pass, _namespace_check=False
-            )
-        return self._parent
+        pass
 
     @property
     def pathspec(self) -> str:
@@ -792,10 +723,7 @@ class MetaflowObject(object):
         List[str]
             Individual components of the pathspec
         """
-        if self._path_components is None:
-            ids = self.pathspec.split("/")
-            self._path_components = ids
-        return list(self._path_components)
+        pass
 
 
 class MetaflowCode(object):
@@ -890,7 +818,7 @@ class MetaflowCode(object):
         str
             Content of the Python file
         """
-        return self._flowspec
+        pass
 
     @property
     def tarball(self) -> tarfile.TarFile:
@@ -902,14 +830,7 @@ class MetaflowCode(object):
         TarFile
             TarFile for everything in this code package
         """
-        # We only return one tarball because the different TarFile objects share
-        # a common bytes buffer (self._code_obj).
-        if self._tarball is not None:
-            return self._tarball
-        if self._backend.type == "tgz":
-            self._tarball = self._backend.cls_open(self._code_obj)
-            return self._tarball
-        raise RuntimeError("Archive is not a tarball")
+        pass
 
     def extract(self) -> TemporaryDirectory:
         """
@@ -964,7 +885,7 @@ class MetaflowCode(object):
         str
             Name of the Python file containing the FlowSpec
         """
-        return self._info["script"]
+        pass
 
     def __str__(self):
         return "<MetaflowCode: %s>" % self._info["script"]
@@ -1001,39 +922,7 @@ class DataArtifact(MetaflowObject):
         object
             Object contained in this artifact
         """
-        global filecache
-
-        ds_type = self._object["ds_type"]
-        location = self._object["location"]
-        components = self.path_components
-        if filecache is None:
-            # TODO: Pass proper environment to properly extract artifacts
-            filecache = FileCache()
-
-        # "create" the metadata information that the datastore needs
-        # to access this object.
-        # TODO: We can store more information in the metadata, particularly
-        #       to determine if we need an environment to unpickle the artifact.
-        meta = {
-            "objects": {self._object["name"]: self._object["sha"]},
-            "info": {
-                self._object["name"]: {
-                    "size": 0,
-                    "type": None,
-                    "encoding": self._object["content_type"],
-                }
-            },
-        }
-        if location.startswith(":root:"):
-            obj = filecache.get_artifact(ds_type, location[6:], meta, *components)
-        else:
-            # Older artifacts have a location information which we can use.
-            obj = filecache.get_artifact_by_location(
-                ds_type, location, meta, *components
-            )
-        if isinstance(obj, IncludedFile):
-            return obj.decode(self.id)
-        return obj
+        pass
 
     @property
     def size(self) -> int:
@@ -1046,23 +935,7 @@ class DataArtifact(MetaflowObject):
         int
             size of the pickled representation of data artifact (in bytes)
         """
-        global filecache
-
-        ds_type = self._object["ds_type"]
-        location = self._object["location"]
-        components = self.path_components
-
-        if filecache is None:
-            # TODO: Pass proper environment to properly extract artifacts
-            filecache = FileCache()
-        if location.startswith(":root:"):
-            return filecache.get_artifact_size(
-                ds_type, location[6:], self._attempt, *components
-            )
-        else:
-            return filecache.get_artifact_size_by_location(
-                ds_type, location, self._attempt, *components
-            )
+        pass
 
     # TODO add
     # @property
@@ -1080,7 +953,7 @@ class DataArtifact(MetaflowObject):
         str
             Hash of this artifact
         """
-        return self._object["sha"]
+        pass
 
     @property
     def finished_at(self) -> datetime:
@@ -1094,7 +967,7 @@ class DataArtifact(MetaflowObject):
         datetime
             Creation time
         """
-        return self.created_at
+        pass
 
     def __getstate__(self):
         return super(DataArtifact, self).__getstate__()
@@ -1206,7 +1079,7 @@ class Task(MetaflowObject):
 
     def _iter_filter(self, x):
         # exclude private data artifacts
-        return x.id[0] != "_"
+        pass
 
     def _get_matching_pathspecs(self, steps, metadata_key, metadata_pattern):
         """
@@ -1226,22 +1099,12 @@ class Task(MetaflowObject):
         str
             Pathspec of each task whose metadata value for the specified key matches the pattern.
         """
-        flow_id, run_id, _, _ = self.path_components
-        for step in steps:
-            task_pathspecs = self._metaflow.metadata.filter_tasks_by_metadata(
-                flow_id, run_id, step, metadata_key, metadata_pattern
-            )
-            for task_pathspec in task_pathspecs:
-                yield task_pathspec
+        pass
 
     @staticmethod
     def _get_previous_steps(graph_info, step_name):
         # Get the parent steps
-        steps = []
-        for node_name, attributes in graph_info["steps"].items():
-            if step_name in attributes["next"]:
-                steps.append(node_name)
-        return steps
+        pass
 
     @property
     def parent_task_pathspecs(self) -> Iterator[str]:
@@ -1253,57 +1116,7 @@ class Task(MetaflowObject):
         str
             Pathspec of the parent task of the current task
         """
-        _, _, step_name, _ = self.path_components
-        metadata_dict = self.metadata_dict
-        graph_info = self["_graph_info"].data
-
-        # Get the parent steps
-        steps = self._get_previous_steps(graph_info, step_name)
-        node_type = graph_info["steps"][step_name]["type"]
-        metadata_key = "foreach-execution-path"
-        current_path = metadata_dict.get(metadata_key)
-
-        if len(steps) > 1:
-            # Static join - use exact path matching
-            pattern = current_path or ".*"
-        else:
-            if not steps:
-                return  # No parent steps, yield nothing
-
-            if not current_path:
-                # Current task is not part of a foreach
-                # Pattern: ".*"
-                pattern = ".*"
-            else:
-                current_depth = len(current_path.split(","))
-                if node_type == "join":
-                    # Foreach join
-                    # (Current task, "A:10,B:13") and (Parent task, "A:10,B:13,C:21")
-                    # Pattern: "A:10,B:13,.*"
-                    pattern = f"{current_path},.*"
-                else:
-                    # Foreach split or linear step
-                    # Pattern: "A:10,B:13"
-                    parent_step_type = graph_info["steps"][steps[0]]["type"]
-                    target_depth = current_depth
-                    if (
-                        parent_step_type == "split-foreach"
-                        or parent_step_type == "split-parallel"
-                    ) and current_depth == 1:
-                        # (Current task, "A:10") and (Parent task, "")
-                        pattern = ".*"
-                    else:
-                        # (Current task, "A:10,B:13,C:21") and (Parent task, "A:10,B:13")
-                        # (Current task, "A:10,B:13") and (Parent task, "A:10,B:13")
-                        if (
-                            parent_step_type == "split-foreach"
-                            or parent_step_type == "split-parallel"
-                        ):
-                            target_depth = current_depth - 1
-                        pattern = ",".join(current_path.split(",")[:target_depth])
-
-        for pathspec in self._get_matching_pathspecs(steps, metadata_key, pattern):
-            yield pathspec
+        pass
 
     @property
     def child_task_pathspecs(self) -> Iterator[str]:
@@ -1315,59 +1128,7 @@ class Task(MetaflowObject):
         str
             Pathspec of the child task of the current task
         """
-        flow_id, run_id, step_name, _ = self.path_components
-        metadata_dict = self.metadata_dict
-        graph_info = self["_graph_info"].data
-
-        # Get the child steps
-        steps = graph_info["steps"][step_name]["next"]
-
-        node_type = graph_info["steps"][step_name]["type"]
-        metadata_key = "foreach-execution-path"
-        current_path = metadata_dict.get(metadata_key)
-
-        if len(steps) > 1:
-            # Static split - use exact path matching
-            pattern = current_path or ".*"
-        else:
-            if not steps:
-                return  # No child steps, yield nothing
-
-            if not current_path:
-                # Current task is not part of a foreach
-                # Pattern: ".*"
-                pattern = ".*"
-            else:
-                current_depth = len(current_path.split(","))
-                if node_type == "split-foreach" or node_type == "split-parallel":
-                    # Foreach split
-                    # (Current task, "A:10,B:13") and (Child task, "A:10,B:13,C:21")
-                    # Pattern: "A:10,B:13,.*"
-                    pattern = f"{current_path},.*"
-                else:
-                    # Foreach join or linear step
-                    # Pattern: "A:10,B:13"
-                    child_step_type = graph_info["steps"][steps[0]]["type"]
-
-                    # We need to know if the child step is a foreach join or a static join
-                    child_step_prev_steps = self._get_previous_steps(
-                        graph_info, steps[0]
-                    )
-                    if len(child_step_prev_steps) > 1:
-                        child_step_type = "static-join"
-                    target_depth = current_depth
-                    if child_step_type == "join" and current_depth == 1:
-                        # (Current task, "A:10") and (Child task, "")
-                        pattern = ".*"
-                    else:
-                        # (Current task, "A:10,B:13,C:21") and (Child task, "A:10,B:13")
-                        # (Current task, "A:10,B:13") and (Child task, "A:10,B:13")
-                        if child_step_type == "join":
-                            target_depth = current_depth - 1
-                        pattern = ",".join(current_path.split(",")[:target_depth])
-
-        for pathspec in self._get_matching_pathspecs(steps, metadata_key, pattern):
-            yield pathspec
+        pass
 
     @property
     def parent_tasks(self) -> Iterator["Task"]:
@@ -1379,9 +1140,7 @@ class Task(MetaflowObject):
         Task
             Parent task of the current task
         """
-        parent_task_pathspecs = self.parent_task_pathspecs
-        for pathspec in parent_task_pathspecs:
-            yield Task(pathspec=pathspec, _namespace_check=False)
+        pass
 
     @property
     def child_tasks(self) -> Iterator["Task"]:
@@ -1393,8 +1152,7 @@ class Task(MetaflowObject):
         Task
             Child task of the current task
         """
-        for pathspec in self.child_task_pathspecs:
-            yield Task(pathspec=pathspec, _namespace_check=False)
+        pass
 
     @property
     def metadata(self) -> List[Metadata]:
@@ -1483,10 +1241,7 @@ class Task(MetaflowObject):
         Dict[str, str]
             Dictionary mapping metadata name with value
         """
-        # use the newest version of each key, hence sorting
-        return {
-            m.name: m.value for m in sorted(self.metadata, key=lambda m: m.created_at)
-        }
+        pass
 
     @property
     def index(self) -> Optional[int]:
@@ -1522,7 +1277,7 @@ class Task(MetaflowObject):
         MetaflowData
             Container of all artifacts produced by this task
         """
-        return MetaflowData(self)
+        pass
 
     @property
     def artifacts(self) -> MetaflowArtifacts:
@@ -1541,9 +1296,7 @@ class Task(MetaflowObject):
         MetaflowArtifacts
             Container of all DataArtifacts produced by this task
         """
-        arts = list(self)
-        obj = namedtuple("MetaflowArtifacts", [art.id for art in arts])
-        return obj._make(arts)
+        pass
 
     @property
     def successful(self) -> bool:
@@ -1558,10 +1311,7 @@ class Task(MetaflowObject):
         bool
             True if the task completed successfully and False otherwise
         """
-        try:
-            return self["_success"].data
-        except KeyError:
-            return False
+        pass
 
     @property
     def finished(self) -> bool:
@@ -1576,10 +1326,7 @@ class Task(MetaflowObject):
         bool
             True if the task completed and False otherwise
         """
-        try:
-            return self["_task_ok"].data
-        except KeyError:
-            return False
+        pass
 
     @property
     def exception(self) -> Optional[Any]:
@@ -1595,10 +1342,7 @@ class Task(MetaflowObject):
         object
             Exception raised by the task or None if not applicable
         """
-        try:
-            return self["_exception"].data
-        except KeyError:
-            return None
+        pass
 
     @property
     def finished_at(self) -> Optional[datetime]:
@@ -1613,10 +1357,7 @@ class Task(MetaflowObject):
         datetime
             Datetime of when the task finished
         """
-        try:
-            return self["_task_ok"].created_at
-        except KeyError:
-            return None
+        pass
 
     @property
     def runtime_name(self) -> Optional[str]:
@@ -1629,10 +1370,7 @@ class Task(MetaflowObject):
         str
             Name of the runtime this task executed on
         """
-        for t in self._tags:
-            if t.startswith("runtime:"):
-                return t.split(":")[1]
-        return None
+        pass
 
     @property
     def stdout(self) -> str:
@@ -1651,7 +1389,7 @@ class Task(MetaflowObject):
         str
             Standard output of this task
         """
-        return self._load_log("stdout")
+        pass
 
     @property
     def stdout_size(self) -> int:
@@ -1667,7 +1405,7 @@ class Task(MetaflowObject):
         int
             Size of the stdout log content (in bytes)
         """
-        return self._get_logsize("stdout")
+        pass
 
     @property
     def stderr(self) -> str:
@@ -1686,7 +1424,7 @@ class Task(MetaflowObject):
         str
             Standard error of this task
         """
-        return self._load_log("stderr")
+        pass
 
     @property
     def stderr_size(self) -> int:
@@ -1702,7 +1440,7 @@ class Task(MetaflowObject):
         int
             Size of the stderr log content (in bytes)
         """
-        return self._get_logsize("stderr")
+        pass
 
     @property
     def current_attempt(self) -> int:
@@ -1717,19 +1455,7 @@ class Task(MetaflowObject):
         int
             attempt id for this task object
         """
-        if self._attempt is not None:
-            attempt = self._attempt
-        else:
-            # It is possible that a task fails before any metadata has been
-            # recorded. In this case, we assume that we are executing the
-            # first attempt.
-            #
-            # FIXME: Technically we are looking at the latest *recorded* attempt
-            # here. It is possible that logs exists for a newer attempt that
-            # just failed to record metadata. We could make this logic more robust
-            # and guarantee that we always return the latest available log.
-            attempt = int(self.metadata_dict.get("attempt", 0))
-        return attempt
+        pass
 
     @cached_property
     def code(self) -> Optional[MetaflowCode]:
@@ -1743,10 +1469,7 @@ class Task(MetaflowObject):
         MetaflowCode
             Code package for this task
         """
-        code_package = self.metadata_dict.get("code-package")
-        if code_package:
-            return MetaflowCode(self.path_components[0], code_package)
-        return None
+        pass
 
     @cached_property
     def environment_info(self) -> Dict[str, Any]:
@@ -1762,33 +1485,13 @@ class Task(MetaflowObject):
         Dict
             Dictionary describing the environment
         """
-        my_code = self.code
-        if not my_code:
-            return None
-        env_type = my_code.info["environment_type"]
-        if not env_type:
-            return None
-        env = [m for m in ENVIRONMENTS + [MetaflowEnvironment] if m.TYPE == env_type][0]
-        meta_dict = self.metadata_dict
-        return env.get_client_info(self.path_components[0], meta_dict)
+        pass
 
     def _load_log(self, stream):
-        meta_dict = self.metadata_dict
-        log_location = meta_dict.get("log_location_%s" % stream)
-        if log_location:
-            return self._load_log_legacy(log_location, stream)
-        else:
-            return "".join(
-                line + "\n" for _, line in self.loglines(stream, meta_dict=meta_dict)
-            )
+        pass
 
     def _get_logsize(self, stream):
-        meta_dict = self.metadata_dict
-        log_location = meta_dict.get("log_location_%s" % stream)
-        if log_location:
-            return self._legacy_log_size(log_location, stream)
-        else:
-            return self._log_size(stream, meta_dict)
+        pass
 
     def loglines(
         self,
@@ -1812,74 +1515,17 @@ class Task(MetaflowObject):
         Tuple[datetime, str]
             Tuple of timestamp, logline pairs.
         """
-        from metaflow.mflog.mflog import merge_logs
-
-        global filecache
-
-        if meta_dict is None:
-            meta_dict = self.metadata_dict
-        ds_type = meta_dict.get("ds-type")
-        ds_root = meta_dict.get("ds-root")
-        if ds_type is None or ds_root is None:
-            yield None, ""
-            return
-        if filecache is None:
-            filecache = FileCache()
-
-        attempt = self.current_attempt
-        logs = filecache.get_logs_stream(
-            ds_type, ds_root, stream, attempt, *self.path_components
-        )
-        for line in merge_logs([blob for _, blob in logs]):
-            msg = to_unicode(line.msg) if as_unicode else line.msg
-            yield line.utc_tstamp, msg
+        pass
 
     def _load_log_legacy(self, log_location, logtype, as_unicode=True):
         # this function is used to load pre-mflog style logfiles
-        global filecache
-
-        log_info = json.loads(log_location)
-        location = log_info["location"]
-        ds_type = log_info["ds_type"]
-        attempt = log_info["attempt"]
-        if filecache is None:
-            filecache = FileCache()
-        ret_val = filecache.get_log_legacy(
-            ds_type, location, logtype, int(attempt), *self.path_components
-        )
-        if as_unicode and (ret_val is not None):
-            return ret_val.decode(encoding="utf8")
-        else:
-            return ret_val
+        pass
 
     def _legacy_log_size(self, log_location, logtype):
-        global filecache
-
-        log_info = json.loads(log_location)
-        location = log_info["location"]
-        ds_type = log_info["ds_type"]
-        attempt = log_info["attempt"]
-        if filecache is None:
-            filecache = FileCache()
-
-        return filecache.get_legacy_log_size(
-            ds_type, location, logtype, int(attempt), *self.path_components
-        )
+        pass
 
     def _log_size(self, stream, meta_dict):
-        global filecache
-
-        ds_type = meta_dict.get("ds-type")
-        ds_root = meta_dict.get("ds-root")
-        if ds_type is None or ds_root is None:
-            return 0
-        if filecache is None:
-            filecache = FileCache()
-        attempt = self.current_attempt
-
-        return filecache.get_log_size(
-            ds_type, ds_root, stream, attempt, *self.path_components
-        )
+        pass
 
     def __iter__(self) -> Iterator[DataArtifact]:
         """
@@ -1956,8 +1602,7 @@ class Step(MetaflowObject):
         Task
             A task in the step
         """
-        for t in self:
-            return t
+        pass
 
     def tasks(self, *tags: str) -> Iterable[Task]:
         """
@@ -1994,7 +1639,7 @@ class Step(MetaflowObject):
         Task
             A control task in the step
         """
-        return next(self.control_tasks(), None)
+        pass
 
     def control_tasks(self, *tags: str) -> Iterator[Task]:
         """
@@ -2014,24 +1659,7 @@ class Step(MetaflowObject):
         Task
             Control Task objects for this step
         """
-        children = super(Step, self).__iter__()
-        for child in children:
-            # first filter by standard tag filters
-            if not all(tag in child.tags for tag in tags):
-                continue
-            # Then look for control task indicator in one of two ways
-            # Look in tags - this path will activate for metadata service
-            # backends that pre-date tag mutation release
-            if CONTROL_TASK_TAG in child.tags:
-                yield child
-            else:
-                # Look in task metadata
-                for task_metadata in child.metadata:
-                    if (
-                        task_metadata.name == "internal_task_type"
-                        and task_metadata.value == CONTROL_TASK_TAG
-                    ):
-                        yield child
+        pass
 
     def __iter__(self) -> Iterator[Task]:
         """
@@ -2085,11 +1713,7 @@ class Step(MetaflowObject):
         datetime
             Datetime of when the step finished
         """
-        try:
-            return max(task.finished_at for task in self)
-        except TypeError:
-            # Raised if None is present in max
-            return None
+        pass
 
     @property
     def environment_info(self) -> Optional[Dict[str, Any]]:
@@ -2106,9 +1730,7 @@ class Step(MetaflowObject):
         Dict[str, Any], optional
             Dictionary describing the environment
         """
-        # All tasks have the same environment info so just use the first one
-        for t in self:
-            return t.environment_info
+        pass
 
     @property
     def parent_steps(self) -> Iterator["Step"]:
@@ -2120,13 +1742,7 @@ class Step(MetaflowObject):
         Step
             Parent step
         """
-        graph_info = self.task["_graph_info"].data
-
-        if self.id != "start":
-            flow, run, _ = self.path_components
-            for node_name, attributes in graph_info["steps"].items():
-                if self.id in attributes["next"]:
-                    yield Step(f"{flow}/{run}/{node_name}", _namespace_check=False)
+        pass
 
     @property
     def child_steps(self) -> Iterator["Step"]:
@@ -2138,12 +1754,7 @@ class Step(MetaflowObject):
         Step
             Child step
         """
-        graph_info = self.task["_graph_info"].data
-
-        if self.id != "end":
-            flow, run, _ = self.path_components
-            for next_step in graph_info["steps"][self.id]["next"]:
-                yield Step(f"{flow}/{run}/{next_step}", _namespace_check=False)
+        pass
 
 
 class Run(MetaflowObject):
@@ -2174,7 +1785,7 @@ class Run(MetaflowObject):
 
     def _iter_filter(self, x):
         # exclude _parameters step
-        return x.id[0] != "_"
+        pass
 
     def steps(self, *tags: str) -> Iterator[Step]:
         """
@@ -2209,17 +1820,7 @@ class Run(MetaflowObject):
         MetaflowCode, optional
             Code package for this run
         """
-        # Note that this can be quite slow in the edge-case where the codepackage is only available
-        # for the last step on the list. Steps are reverse-ordered, so the worst-case scenario is
-        # if the start step executes remotely and every step after that is remote.
-        #
-        # TODO: A more optimized way of figuring out if a run has remote steps (and thus a codepackage) available.
-        # This might require changes to the metadata-service as well.
-        for step in self:
-            if step.task:
-                code = step.task.code
-                if code:
-                    return code
+        pass
 
     @property
     def data(self) -> Optional[MetaflowData]:
@@ -2238,9 +1839,7 @@ class Run(MetaflowObject):
         MetaflowData, optional
             Container of all artifacts produced by this task
         """
-        end = self.end_task
-        if end:
-            return end.data
+        pass
 
     @property
     def successful(self) -> bool:
@@ -2254,11 +1853,7 @@ class Run(MetaflowObject):
         bool
             True if the run completed successfully and False otherwise
         """
-        end = self.end_task
-        if end:
-            return end.successful
-        else:
-            return False
+        pass
 
     @property
     def finished(self) -> bool:
@@ -2272,11 +1867,7 @@ class Run(MetaflowObject):
         bool
             True if the run completed and False otherwise
         """
-        end = self.end_task
-        if end:
-            return end.finished
-        else:
-            return False
+        pass
 
     @property
     def finished_at(self) -> Optional[datetime]:
@@ -2291,9 +1882,7 @@ class Run(MetaflowObject):
         datetime, optional
             Datetime of when the run finished
         """
-        end = self.end_task
-        if end:
-            return end.finished_at
+        pass
 
     @property
     def end_task(self) -> Optional[Task]:
@@ -2307,12 +1896,7 @@ class Run(MetaflowObject):
         Task, optional
             The 'end' task
         """
-        try:
-            end_step = self["end"]
-        except KeyError:
-            return None
-
-        return end_step.task
+        pass
 
     def add_tag(self, tag: str):
         """
@@ -2326,15 +1910,7 @@ class Run(MetaflowObject):
         tag : str
             Tag to add.
         """
-
-        # For backwards compatibility with Netflix's early version of this functionality,
-        # this function shall accept both an individual tag AND iterables of tags.
-        #
-        # Iterable of tags support shall be removed in future once existing
-        # usage has been migrated off.
-        if is_stringish(tag):
-            tag = [tag]
-        return self.replace_tag([], tag)
+        pass
 
     def add_tags(self, tags: Iterable[str]):
         """
@@ -2362,15 +1938,7 @@ class Run(MetaflowObject):
         tag : str
             Tag to remove.
         """
-
-        # For backwards compatibility with Netflix's early version of this functionality,
-        # this function shall accept both an individual tag AND iterables of tags.
-        #
-        # Iterable of tags support shall be removed in future once existing
-        # usage has been migrated off.
-        if is_stringish(tag):
-            tag = [tag]
-        return self.replace_tag(tag, [])
+        pass
 
     def remove_tags(self, tags: Iterable[str]):
         """
@@ -2521,8 +2089,7 @@ class Flow(MetaflowObject):
         Run, optional
             Latest run of this flow
         """
-        for run in self:
-            return run
+        pass
 
     @property
     def latest_successful_run(self) -> Optional[Run]:
@@ -2534,9 +2101,7 @@ class Flow(MetaflowObject):
         Run, optional
             Latest successful run of this flow
         """
-        for run in self:
-            if run.successful:
-                return run
+        pass
 
     def runs(self, *tags: str) -> Iterator[Run]:
         """
@@ -2556,7 +2121,7 @@ class Flow(MetaflowObject):
         Run
             `Run` objects in this flow.
         """
-        return self._filtered_children(*tags)
+        pass
 
     def __iter__(self) -> Iterator[Task]:
         """
@@ -2640,7 +2205,7 @@ class Metaflow(object):
         List[Flow]
             List of all flows present.
         """
-        return list(self)
+        pass
 
     def __iter__(self) -> Iterator[Flow]:
         """

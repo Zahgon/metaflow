@@ -112,25 +112,12 @@ class Scanner:
 
     def check_token(self, *choices):
         # Check if the next token is one of the given types.
-        while self.need_more_tokens():
-            self.fetch_more_tokens()
-        if self.tokens:
-            if not choices:
-                return True
-            for choice in choices:
-                if isinstance(self.tokens[0], choice):
-                    return True
-        return False
+        pass
 
     def peek_token(self):
         # Return the next token, but do not delete if from the queue.
         # Return None if no more tokens.
-        while self.need_more_tokens():
-            self.fetch_more_tokens()
-        if self.tokens:
-            return self.tokens[0]
-        else:
-            return None
+        pass
 
     def get_token(self):
         # Return the next token.

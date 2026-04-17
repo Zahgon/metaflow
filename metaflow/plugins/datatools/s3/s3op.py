@@ -173,214 +173,7 @@ def worker(result_file_name, queue, mode, s3config):
     # info_download or info_upload which implies:
     #  - for download: we need to return the information as well
     #  - for upload: we need to not overwrite the file if it exists
-    modes = mode.split("_")
-    pre_op_info = False
-    if len(modes) > 1:
-        pre_op_info = True
-        mode = modes[1]
-    else:
-        mode = modes[0]
-
-    def op_info(url):
-        try:
-            head = s3.head_object(Bucket=url.bucket, Key=url.path)
-            to_return = {
-                "error": None,
-                "size": head["ContentLength"],
-                "content_type": head.get("ContentType"),
-                "encryption": head.get("ServerSideEncryption"),
-                "metadata": head.get("Metadata", {}),
-                "last_modified": get_timestamp(head["LastModified"]),
-            }
-        except client_error as err:
-            error_code = normalize_client_error(err)
-            if error_code == 404:
-                to_return = {"error": ERROR_URL_NOT_FOUND, "raise_error": err}
-            elif error_code == 403:
-                to_return = {"error": ERROR_URL_ACCESS_DENIED, "raise_error": err}
-            elif error_code == 416:
-                to_return = {"error": ERROR_INVALID_RANGE, "raise_error": err}
-            elif error_code in (500, 502, 503, 504):
-                to_return = {"error": ERROR_TRANSIENT, "raise_error": err}
-            else:
-                to_return = {"error": error_code, "raise_error": err}
-        return to_return
-
-    with open(result_file_name, "w") as result_file:
-        try:
-            from metaflow.plugins.datatools.s3.s3util import get_s3_client
-
-            s3, client_error = get_s3_client(
-                s3_role_arn=s3config.role,
-                s3_session_vars=s3config.session_vars,
-                s3_client_params=s3config.client_params,
-            )
-            while True:
-                url, idx = queue.get()
-                if url is None:
-                    break
-                if mode == "info":
-                    result = op_info(url)
-                    orig_error = result.get("raise_error", None)
-                    if orig_error:
-                        del result["raise_error"]
-                    with open(url.local, "w") as f:
-                        json.dump(result, f)
-                    result_file.write(
-                        "%d %d\n"
-                        % (idx, -1 * result["error"] if orig_error else result["size"])
-                    )
-                elif mode == "download":
-                    tmp = NamedTemporaryFile(dir=".", mode="wb", delete=False)
-                    try:
-                        try:
-                            if url.range:
-                                resp = s3.get_object(
-                                    Bucket=url.bucket, Key=url.path, Range=url.range
-                                )
-                                range_result = resp["ContentRange"]
-                                range_result_match = RANGE_MATCH.match(range_result)
-                                if range_result_match is None:
-                                    raise RuntimeError(
-                                        "Wrong format for ContentRange: %s"
-                                        % str(range_result)
-                                    )
-                                range_result = {
-                                    x: int(range_result_match.group(x))
-                                    for x in ["total", "start", "end"]
-                                }
-                            else:
-                                resp = s3.get_object(Bucket=url.bucket, Key=url.path)
-                                range_result = None
-                            sz = resp["ContentLength"]
-                            if range_result is None:
-                                range_result = {"total": sz, "start": 0, "end": sz - 1}
-                            if not url.range and sz > DOWNLOAD_FILE_THRESHOLD:
-                                # In this case, it is more efficient to use download_file as it
-                                # will download multiple parts in parallel (it does it after
-                                # multipart_threshold)
-                                s3.download_file(url.bucket, url.path, tmp.name)
-                            else:
-                                read_in_chunks(
-                                    tmp, resp["Body"], sz, DOWNLOAD_MAX_CHUNK
-                                )
-                            tmp.close()
-                            os.rename(tmp.name, url.local)
-                        except client_error as err:
-                            tmp.close()
-                            os.unlink(tmp.name)
-                            handle_client_error(err, idx, result_file)
-                            continue
-                        except RetriesExceededError as e:
-                            tmp.close()
-                            os.unlink(tmp.name)
-                            err = convert_to_client_error(e)
-                            handle_client_error(err, idx, result_file)
-                            continue
-                        except OSError as e:
-                            tmp.close()
-                            os.unlink(tmp.name)
-                            if e.errno == errno.ENOSPC:
-                                result_file.write(
-                                    "%d %d\n" % (idx, -ERROR_OUT_OF_DISK_SPACE)
-                                )
-                            else:
-                                result_file.write(
-                                    "%d %d %s\n" % (idx, -ERROR_TRANSIENT, "OSError")
-                                )
-                            result_file.flush()
-                            continue
-                    except MetaflowException:
-                        # Re-raise Metaflow exceptions (including TimeoutException)
-                        tmp.close()
-                        os.unlink(tmp.name)
-                        raise
-                    except (SSLError, Exception) as e:
-                        tmp.close()
-                        os.unlink(tmp.name)
-                        # assume anything else is transient
-                        result_file.write(
-                            "%d %d %s\n" % (idx, -ERROR_TRANSIENT, type(e).__name__)
-                        )
-                        result_file.flush()
-                        continue
-                    # If we need the metadata, get it and write it out
-                    if pre_op_info:
-                        with open("%s_meta" % url.local, mode="w") as f:
-                            # Get range information
-
-                            args = {
-                                "size": resp["ContentLength"],
-                                "range_result": range_result,
-                            }
-                            if resp.get("ContentType"):
-                                args["content_type"] = resp.get("ContentType")
-                            if resp.get("Metadata") is not None:
-                                args["metadata"] = resp.get("Metadata")
-                            if resp.get("ServerSideEncryption") is not None:
-                                args["encryption"] = resp["ServerSideEncryption"]
-                            if resp["LastModified"]:
-                                args["last_modified"] = get_timestamp(
-                                    resp["LastModified"]
-                                )
-                            json.dump(args, f)
-                    # Finally, we push out the size to the result_pipe since
-                    # the size is used for verification and other purposes, and
-                    # we want to avoid file operations for this simple process
-                    result_file.write("%d %d\n" % (idx, resp["ContentLength"]))
-                else:
-                    # This is upload, if we have a pre_op, it means we do not
-                    # want to overwrite
-                    do_upload = False
-                    if pre_op_info:
-                        result_info = op_info(url)
-                        if result_info["error"] == ERROR_URL_NOT_FOUND:
-                            # We only upload if the file is not found
-                            do_upload = True
-                    else:
-                        # No pre-op so we upload
-                        do_upload = True
-                    if do_upload:
-                        extra = None
-                        if url.content_type or url.metadata or url.encryption:
-                            extra = {}
-                            if url.content_type:
-                                extra["ContentType"] = url.content_type
-                            if url.metadata is not None:
-                                extra["Metadata"] = url.metadata
-                            if url.encryption is not None:
-                                extra["ServerSideEncryption"] = url.encryption
-                        try:
-                            try:
-                                s3.upload_file(
-                                    url.local, url.bucket, url.path, ExtraArgs=extra
-                                )
-                                # We indicate that the file was uploaded
-                                result_file.write("%d %d\n" % (idx, 0))
-                            except client_error as err:
-                                # Shouldn't get here, but just in case.
-                                # Internally, botocore catches ClientError and returns a S3UploadFailedError.
-                                # See https://github.com/boto/boto3/blob/develop/boto3/s3/transfer.py#L377
-                                handle_client_error(err, idx, result_file)
-                                continue
-                            except S3UploadFailedError as e:
-                                err = convert_to_client_error(e)
-                                handle_client_error(err, idx, result_file)
-                                continue
-                        except MetaflowException:
-                            # Re-raise Metaflow exceptions (including TimeoutException)
-                            raise
-                        except (SSLError, Exception) as e:
-                            # assume anything else is transient
-                            result_file.write(
-                                "%d %d %s\n" % (idx, -ERROR_TRANSIENT, type(e).__name__)
-                            )
-                            result_file.flush()
-                            continue
-        except:
-            traceback.print_exc()
-            result_file.flush()
-            sys.exit(ERROR_WORKER_EXCEPTION)
+    pass
 
 
 def convert_to_client_error(e):
@@ -401,25 +194,7 @@ def convert_to_client_error(e):
 
 def handle_client_error(err, idx, result_file):
     # Handle all MetaflowExceptions as fatal
-    if isinstance(err, MetaflowException):
-        raise err
-
-    error_code = normalize_client_error(err)
-    original_error_code = err.response["Error"]["Code"]
-
-    if error_code == 404:
-        result_file.write("%d %d\n" % (idx, -ERROR_URL_NOT_FOUND))
-        result_file.flush()
-    elif error_code == 403:
-        result_file.write("%d %d\n" % (idx, -ERROR_URL_ACCESS_DENIED))
-        result_file.flush()
-    elif error_code == 503:
-        result_file.write("%d %d %s\n" % (idx, -ERROR_TRANSIENT, original_error_code))
-        result_file.flush()
-    else:
-        # optimistically assume it is a transient error
-        result_file.write("%d %d %s\n" % (idx, -ERROR_TRANSIENT, original_error_code))
-        result_file.flush()
+    pass
 
 
 def start_workers(mode, urls, num_workers, inject_failure, s3config):
@@ -599,52 +374,7 @@ class S3Ops(object):
 
     @aws_retry
     def list_prefix(self, prefix_url, delimiter=""):
-        self.reset_client()
-        url_base = "s3://%s/" % prefix_url.bucket
-        try:
-            paginator = self.s3.get_paginator("list_objects_v2")
-            urls = []
-            for page in paginator.paginate(
-                Bucket=prefix_url.bucket, Prefix=prefix_url.path, Delimiter=delimiter
-            ):
-                # note that an url may be both a prefix and an object
-                # - the trailing slash is significant in S3
-                if "Contents" in page:
-                    for key in page.get("Contents", []):
-                        key_path = key["Key"].lstrip("/")
-                        url = url_base + key_path
-                        urlobj = S3Url(
-                            url=url,
-                            bucket=prefix_url.bucket,
-                            path=key_path,
-                            local=generate_local_path(url),
-                            prefix=prefix_url.url,
-                        )
-                        urls.append((urlobj, key["Size"]))
-                if "CommonPrefixes" in page:
-                    # we get CommonPrefixes if Delimiter is a non-empty string
-                    for key in page.get("CommonPrefixes", []):
-                        url = url_base + key["Prefix"]
-                        urlobj = S3Url(
-                            url=url,
-                            bucket=prefix_url.bucket,
-                            path=key["Prefix"],
-                            local=None,
-                            prefix=prefix_url.url,
-                        )
-                        urls.append((urlobj, None))
-            return True, prefix_url, urls
-        except self.s3.exceptions.NoSuchBucket:
-            return False, prefix_url, ERROR_URL_NOT_FOUND
-        except self.client_error as err:
-            error_code = normalize_client_error(err)
-            if error_code == 404:
-                return False, prefix_url, ERROR_URL_NOT_FOUND
-            elif error_code == 403:
-                return False, prefix_url, ERROR_URL_ACCESS_DENIED
-            # Transient errors are going to be retried by the aws_retry decorator
-            else:
-                raise
+        pass
 
 
 # We want to reuse an S3 client instance over multiple operations.
@@ -652,18 +382,15 @@ class S3Ops(object):
 
 
 def op_get_info(s3config, urls):
-    s3 = S3Ops(s3config)
-    return [s3.get_info(url) for url in urls]
+    pass
 
 
 def op_list_prefix(s3config, prefix_urls):
-    s3 = S3Ops(s3config)
-    return [s3.list_prefix(prefix) for prefix in prefix_urls]
+    pass
 
 
 def op_list_prefix_nonrecursive(s3config, prefix_urls):
-    s3 = S3Ops(s3config)
-    return [s3.list_prefix(prefix, delimiter="/") for prefix in prefix_urls]
+    pass
 
 
 def exit(exit_code, url):
@@ -807,10 +534,7 @@ def common_options(func):
         help="Client parameters to set when getting the S3 client",
     )
     @wraps(func)
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def non_lst_common_options(func):
@@ -835,10 +559,7 @@ def non_lst_common_options(func):
         hidden=True,
     )
     @wraps(func)
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 @click.group()
@@ -866,50 +587,7 @@ def lst(
     s3clientparams=None,
 ):
 
-    s3config = S3Config(
-        s3role,
-        json.loads(s3sessionvars) if s3sessionvars else None,
-        json.loads(s3clientparams) if s3clientparams else None,
-    )
-
-    urllist = []
-    to_iterate, _ = _populate_prefixes(prefixes, inputs)
-    for _, prefix, url, _ in to_iterate:
-        src = urlparse(url, allow_fragments=False)
-        # We always consider the path being passed in to be a directory path so
-        # we add a trailing slash to the path if it doesn't already have one.
-        path_with_slash = src.path.lstrip("/")
-        # NOTE: Adding a slash to an empty path messes with listing bucket root.
-        if path_with_slash and not path_with_slash.endswith("/"):
-            path_with_slash += "/"
-        url = S3Url(
-            url=url,
-            bucket=src.netloc,
-            path=path_with_slash,
-            local=None,
-            prefix=prefix,
-        )
-        if src.scheme != "s3":
-            exit(ERROR_INVALID_URL, url)
-        urllist.append(url)
-
-    op = (
-        partial(op_list_prefix, s3config)
-        if recursive
-        else partial(op_list_prefix_nonrecursive, s3config)
-    )
-    urls = []
-    for success, prefix_url, ret in parallel_op(op, urllist, num_workers):
-        if success:
-            urls.extend(ret)
-        else:
-            exit(ret, prefix_url)
-
-    for idx, (url, size) in enumerate(urls):
-        if size is None:
-            print(format_result_line(idx, url.prefix, url.url))
-        else:
-            print(format_result_line(idx, url.prefix, url.url, str(size)))
+    pass
 
 
 @cli.command(help="Upload files to S3")
@@ -987,23 +665,7 @@ def put(
                 yield input_line_idx, local, url, content_type, metadata, encryption
 
     def _make_url(idx, local, user_url, content_type, metadata, encryption):
-        src = urlparse(user_url, allow_fragments=False)
-        url = S3Url(
-            url=user_url,
-            bucket=src.netloc,
-            path=src.path.lstrip("/"),
-            local=local,
-            prefix=None,
-            content_type=content_type,
-            metadata=metadata,
-            idx=idx,
-            encryption=encryption,
-        )
-        if src.scheme != "s3":
-            exit(ERROR_INVALID_URL, url)
-        if not src.path:
-            exit(ERROR_NOT_FULL_PATH, url)
-        return url
+        pass
 
     s3config = S3Config(
         s3role,

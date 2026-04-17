@@ -16,8 +16,6 @@ if _overrides and _markers:
     _overrides_dict = json.loads(_overrides)
 
     def _wrap_default_environment():
-        result = _orig_default_environment()
-        result.update(_overrides_dict)
-        return result
+        pass
 
     _markers.default_environment = _wrap_default_environment

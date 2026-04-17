@@ -60,19 +60,7 @@ def namespaced_event_name(event_name):
         ArgoEvent(namespaced_event_name('data_ready')).publish()
         ```
     """
-    if event_name is None or not is_stringish(event_name):
-        raise ValueError(
-            "event_name should be a string not %s" % (str(type(event_name)))
-        )
-
-    def _delayed_name_generator(context=None, event_name=None):
-        from metaflow import current
-
-        project_name = current.get("project_name", None)
-        branch_name = current.get("branch_name", None)
-        return _make_namespaced_event_name(event_name, project_name, branch_name)
-
-    return functools.partial(_delayed_name_generator, event_name=event_name)
+    pass
 
 
 def _make_namespaced_event_name(logical_name, project=None, branch=None):
@@ -94,12 +82,4 @@ def _make_namespaced_event_name(logical_name, project=None, branch=None):
         Namespaced event name in format mfns.<project>.<branch>.<logical_name>
         or mfns.<logical_name> if no project/branch
     """
-    if project and branch:
-        # When it comes to project and branches we want to make
-        # sure that we are not having any non-acceptable characters.
-        # allow dot (.) in project and branch names
-        branch = re.sub(r"[^a-zA-Z0-9_\-\.]", "", branch)
-        project = re.sub(r"[^a-zA-Z0-9_\-\.]", "", project)
-        return f"{NAMESPACED_EVENTS_PREFIX}.{project}.{branch}.{logical_name}"
-    else:
-        return f"{NAMESPACED_EVENTS_PREFIX}.{logical_name}"
+    pass

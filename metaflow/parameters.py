@@ -173,38 +173,7 @@ class DeployTimeField(object):
 
         # note: this doesn't work with long in Python2 or types defined as
         # click types, e.g. click.INT
-        TYPES = {bool: "bool", int: "int", float: "float", list: "list", dict: "dict"}
-
-        msg = (
-            "The value returned by the deploy-time function for "
-            "the parameter *%s* field *%s* has a wrong type. "
-            % (self.parameter_name, self.field)
-        )
-
-        if isinstance(self.parameter_type, list):
-            if not any(isinstance(val, x) for x in self.parameter_type):
-                msg += "Expected one of the following %s." % TYPES[self.parameter_type]
-                raise ParameterFieldTypeMismatch(msg)
-            return str(val) if self.return_str else val
-        elif self.parameter_type in TYPES:
-            if type(val) != self.parameter_type:
-                msg += "Expected a %s." % TYPES[self.parameter_type]
-                raise ParameterFieldTypeMismatch(msg)
-            return str(val) if self.return_str else val
-        else:
-            if deploy_time:
-                try:
-                    if not is_stringish(val):
-                        val = json.dumps(val)
-                except TypeError:
-                    msg += "Expected a JSON-encodable object or a string."
-                    raise ParameterFieldTypeMismatch(msg)
-                return val
-            # If not deploy_time, we expect a string
-            if not is_stringish(val):
-                msg += "Expected a string."
-                raise ParameterFieldTypeMismatch(msg)
-            return val
+        pass
 
     @property
     def description(self):
@@ -484,9 +453,7 @@ class Parameter(object):
 
     @property
     def is_string_type(self):
-        return self.kwargs.get("type", str) == str and isinstance(
-            self.kwargs.get("default", ""), strtype
-        )
+        pass
 
     # this is needed to appease Pylint for JSONType'd parameters,
     # which may do self.param['foobar']
@@ -499,22 +466,7 @@ def add_custom_parameters(deploy_mode=False):
     # not be evaluated for this command
     def wrapper(cmd):
         # Save the original params once, if they haven't been saved before.
-        if not hasattr(cmd, "original_params"):
-            cmd.original_params = list(cmd.params)
-
-        cmd.has_flow_params = True
-        # Iterate over parameters in reverse order so cmd.params lists options
-        # in the order they are defined in the FlowSpec subclass
-        flow_cls = getattr(current_flow, "flow_cls", None)
-        if flow_cls is None:
-            return cmd
-        parameters = [
-            p for _, p in flow_cls._get_parameters() if not p.IS_CONFIG_PARAMETER
-        ]
-        for arg in parameters[::-1]:
-            kwargs = arg.option_kwargs(deploy_mode)
-            cmd.params.insert(0, click.Option(("--" + arg.name,), **kwargs))
-        return cmd
+        pass
 
     return wrapper
 

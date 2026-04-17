@@ -104,13 +104,7 @@ class SubprocessManager(object):
             await async_kill_processes_and_descendants(pids, termination_timeout=2)
 
     def _handle_sigint(self, signum, frame):
-        pids = [
-            str(command.process.pid)
-            for command in self.commands.values()
-            if command.process and not check_process_exited(command)
-        ]
-        if pids:
-            kill_processes_and_descendants(pids, termination_timeout=2)
+        pass
 
     async def __aenter__(self) -> "SubprocessManager":
         return self
@@ -343,12 +337,7 @@ class CommandManager(object):
             stderr_logfile = os.path.join(self.temp_dir, "stderr.log")
 
             def stream_to_stdout_and_file(pipe, log_file):
-                with open(log_file, "w") as file:
-                    for line in iter(pipe.readline, ""):
-                        if show_output:
-                            sys.stdout.write(line)
-                        file.write(line)
-                pipe.close()
+                pass
 
             try:
                 self.process = subprocess.Popen(

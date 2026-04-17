@@ -27,30 +27,17 @@ class TarPackagingBackend(PackagingBackend):
         return self
 
     def add_file(self, filename: str, arcname: Optional[str] = None):
-        info = self._archive.gettarinfo(filename, arcname)
-        # Setting this default to Dec 3, 2019
-        info.mtime = 1575360000
-        with open(filename, mode="rb") as f:
-            self._archive.addfile(info, f)
+        pass
 
     def add_data(self, data: BytesIO, arcname: str):
-        info = tarfile.TarInfo(arcname)
-        data.seek(0)
-        info.size = len(data.getvalue())
-        # Setting this default to Dec 3, 2019
-        info.mtime = 1575360000
-        self._archive.addfile(info, data)
+        pass
 
     def close(self):
         if self._archive:
             self._archive.close()
 
     def get_blob(self) -> Optional[Union[bytes, bytearray]]:
-        if self._buf:
-            blob = bytearray(self._buf.getvalue())
-            blob[4:8] = [0] * 4  # Reset 4 bytes from offset 4 to account for ts
-            return blob
-        return None
+        pass
 
     @classmethod
     def cls_open(cls, content: IO[bytes]) -> tarfile.TarFile:
@@ -96,4 +83,4 @@ class TarPackagingBackend(PackagingBackend):
 
     @classmethod
     def cls_list_names(cls, archive: tarfile.TarFile) -> Optional[List[str]]:
-        return archive.getnames() or None
+        pass

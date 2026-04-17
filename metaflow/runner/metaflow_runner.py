@@ -108,7 +108,7 @@ class ExecutingProcess(object):
         Optional[int]
             The return code of the underlying subprocess.
         """
-        return self.command_obj.process.returncode
+        pass
 
     @property
     def status(self) -> str:
@@ -127,14 +127,7 @@ class ExecutingProcess(object):
         str
             The current status of the run.
         """
-        if self.command_obj.timeout:
-            return "timeout"
-        elif self.command_obj.process.returncode is None:
-            return "running"
-        elif self.command_obj.process.returncode != 0:
-            return "failed"
-        else:
-            return "successful"
+        pass
 
     @property
     def stdout(self) -> str:
@@ -148,10 +141,7 @@ class ExecutingProcess(object):
         str
             The current snapshot of stdout.
         """
-        with open(
-            self.command_obj.log_files.get("stdout"), "r", encoding="utf-8"
-        ) as fp:
-            return fp.read()
+        pass
 
     @property
     def stderr(self) -> str:
@@ -165,10 +155,7 @@ class ExecutingProcess(object):
         str
             The current snapshot of stderr.
         """
-        with open(
-            self.command_obj.log_files.get("stderr"), "r", encoding="utf-8"
-        ) as fp:
-            return fp.read()
+        pass
 
     async def stream_log(
         self, stream: str, position: Optional[int] = None
@@ -489,19 +476,7 @@ class Runner(metaclass=RunnerMeta):
         return ExecutingTask(self, command_obj, task_object)
 
     async def __async_get_executing_task(self, attribute_file_fd, command_obj):
-        content = await async_handle_timeout(
-            attribute_file_fd, command_obj, self.file_read_timeout
-        )
-        content = json.loads(content)
-        pathspec = f"{content.get('flow_name')}/{content.get('run_id')}/{content.get('step_name')}/{content.get('task_id')}"
-
-        # Set the correct metadata from the runner_attribute file corresponding to this run.
-        metadata_for_flow = content.get("metadata")
-
-        task_object = Task(
-            pathspec, _namespace_check=False, _current_metadata=metadata_for_flow
-        )
-        return ExecutingTask(self, command_obj, task_object)
+        pass
 
     def spin(self, pathspec, **kwargs) -> ExecutingTask:
         """
@@ -637,25 +612,7 @@ class Runner(metaclass=RunnerMeta):
         ExecutingRun
             ExecutingRun representing the resumed run that was started.
         """
-        with temporary_fifo() as (attribute_file_path, attribute_file_fd):
-            if CLICK_API_PROCESS_CONFIG:
-                with with_dir(self.cwd):
-                    command = self.api(**self.top_level_kwargs).resume(
-                        runner_attribute_file=attribute_file_path, **kwargs
-                    )
-            else:
-                command = self.api(**self.top_level_kwargs).resume(
-                    runner_attribute_file=attribute_file_path, **kwargs
-                )
-
-            pid = await self.spm.async_run_command(
-                [sys.executable, *command],
-                env=self.env_vars,
-                cwd=self.cwd,
-            )
-            command_obj = self.spm.get(pid)
-
-            return await self.__async_get_executing_run(attribute_file_fd, command_obj)
+        pass
 
     async def async_spin(self, pathspec, **kwargs) -> ExecutingTask:
         """
@@ -677,29 +634,7 @@ class Runner(metaclass=RunnerMeta):
         ExecutingTask
             ExecutingTask representing the spun task that was started.
         """
-        with temporary_fifo() as (attribute_file_path, attribute_file_fd):
-            if CLICK_API_PROCESS_CONFIG:
-                with with_dir(self.cwd):
-                    command = self.api(**self.top_level_kwargs).spin(
-                        pathspec=pathspec,
-                        runner_attribute_file=attribute_file_path,
-                        **kwargs,
-                    )
-            else:
-                command = self.api(**self.top_level_kwargs).spin(
-                    pathspec=pathspec,
-                    runner_attribute_file=attribute_file_path,
-                    **kwargs,
-                )
-
-            pid = await self.spm.async_run_command(
-                [sys.executable, *command],
-                env=self.env_vars,
-                cwd=self.cwd,
-            )
-            command_obj = self.spm.get(pid)
-
-            return await self.__async_get_executing_task(attribute_file_fd, command_obj)
+        pass
 
     def __exit__(self, exc_type, exc_value, traceback):
         self.spm.cleanup()

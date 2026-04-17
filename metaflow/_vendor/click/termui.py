@@ -49,9 +49,7 @@ _ansi_reset_all = "\033[0m"
 
 
 def hidden_prompt_func(prompt):
-    import getpass
-
-    return getpass.getpass(prompt)
+    pass
 
 
 def _build_prompt(

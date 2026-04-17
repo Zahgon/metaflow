@@ -29,35 +29,7 @@ class KubernetesJobException(MetaflowException):
 # https://cloud.google.com/storage/docs/retry-strategy#exponential-backoff
 def k8s_retry(deadline_seconds=60, max_backoff=32):
     def decorator(function):
-        from functools import wraps
-
-        @wraps(function)
-        def wrapper(*args, **kwargs):
-            from kubernetes import client
-
-            deadline = time.time() + deadline_seconds
-            retry_number = 0
-
-            while True:
-                try:
-                    result = function(*args, **kwargs)
-                    return result
-                except client.rest.ApiException as e:
-                    if e.status == 500:
-                        current_t = time.time()
-                        backoff_delay = min(
-                            math.pow(2, retry_number) + random.random(), max_backoff
-                        )
-                        if current_t + backoff_delay < deadline:
-                            time.sleep(backoff_delay)
-                            retry_number += 1
-                            continue  # retry again
-                        else:
-                            raise
-                    else:
-                        raise
-
-        return wrapper
+        pass
 
     return decorator
 
@@ -339,8 +311,7 @@ class KubernetesJob(object):
             )
 
     def step_name(self, step_name):
-        self._kwargs["step_name"] = step_name
-        return self
+        pass
 
     def namespace(self, namespace):
         self._kwargs["namespace"] = namespace
@@ -438,10 +409,7 @@ class RunningJob(object):
         import atexit
 
         def best_effort_kill():
-            try:
-                self.kill()
-            except Exception:
-                pass
+            pass
 
         atexit.register(best_effort_kill)
 
@@ -569,211 +537,52 @@ class RunningJob(object):
 
     @property
     def id(self):
-        if self._pod_name:
-            return "pod %s" % self._pod_name
-        if self._pod:
-            self._pod_name = self._pod["metadata"]["name"]
-            return self.id
-        return "job %s" % self._name
+        pass
 
     @property
     def is_done(self):
         # Check if the container is done. As a side effect, also refreshes self._job and
         # self._pod with the latest state
-        def done():
-            # Either the container succeeds or fails naturally or else we may have
-            # forced the pod termination causing the job to still be in an
-            # active state but for all intents and purposes dead to us.
-            return (
-                bool(self._job["status"].get("succeeded"))
-                or bool(self._job["status"].get("failed"))
-                or self._are_pod_containers_done
-                or (self._job["spec"]["parallelism"] == 0)
-            )
-
-        if not done():
-            # If not done, fetch newer status
-            self._job = self._fetch_job()
-            self._pod = self._fetch_pod()
-        return done()
+        pass
 
     @property
     def status(self):
-        if not self.is_done:
-            if bool(self._job["status"].get("active")):
-                if self._pod:
-                    msg = (
-                        "Pod is %s"
-                        % self._pod.get("status", {})
-                        .get("phase", "uninitialized")
-                        .lower()
-                    )
-                    # TODO (savin): parse Pod conditions
-                    container_status = (
-                        self._pod["status"].get("container_statuses") or [None]
-                    )[0]
-                    if container_status:
-                        # We have a single container inside the pod
-                        status = {"status": "waiting"}
-                        for k, v in container_status["state"].items():
-                            if v is not None:
-                                status["status"] = k
-                                status.update(v)
-                        msg += ", Container is %s" % status["status"].lower()
-                        reason = ""
-                        if status.get("reason"):
-                            pass
-                            reason = status["reason"]
-                        if status.get("message"):
-                            reason += " - %s" % status["message"]
-                        if reason:
-                            msg += " - %s" % reason
-                    return msg
-                return "Job is active"
-            return "Job status is unknown"
-        return "Job is done"
+        pass
 
     @property
     def has_succeeded(self):
         # The tasks container is in a terminal state and the status is marked as succeeded
-        return self.is_done and self._have_containers_succeeded
+        pass
 
     @property
     def has_failed(self):
         # Either the container is marked as failed or the Job is not allowed to
         # any more pods
-        retval = self.is_done and (
-            bool(self._job["status"].get("failed"))
-            or self._has_any_container_failed
-            or (self._job["spec"]["parallelism"] == 0)
-        )
-        return retval
+        pass
 
     @property
     def _have_containers_succeeded(self):
-        container_statuses = self._pod.get("status", {}).get("container_statuses", [])
-        if not container_statuses:
-            return False
-
-        for cstatus in container_statuses:
-            # If the terminated field is not set, the pod is still running.
-            terminated = cstatus.get("state", {}).get("terminated", {})
-            if not terminated:
-                return False
-
-            # If the terminated field is set but the `finished_at` field is not set,
-            # the pod is still considered as running.
-            if not terminated.get("finished_at"):
-                return False
-
-            # If finished_at is set AND reason is Completed
-            if terminated.get("reason", "").lower() != "completed":
-                return False
-
-        return True
+        pass
 
     @property
     def _has_any_container_failed(self):
-        container_statuses = self._pod.get("status", {}).get("container_statuses", [])
-        if not container_statuses:
-            return False
-
-        for cstatus in container_statuses:
-            # If the terminated field is not set, the pod is still running. Too early
-            # to determine if any container failed.
-            terminated = cstatus.get("state", {}).get("terminated", {})
-            if not terminated:
-                return False
-
-            # If the terminated field is set but the `finished_at` field is not set,
-            # the pod is still considered as running. Too early to determine if any
-            # container failed.
-            if not terminated.get("finished_at"):
-                return False
-
-            # If finished_at is set AND reason is Error, it means that the
-            # container failed.
-            if terminated.get("reason", "").lower() == "error":
-                return True
-
-        # If none of the containers are marked as failed, the pod is not
-        # considered failed.
-        return False
+        pass
 
     @property
     def _are_pod_containers_done(self):
         # All containers in the pod have a containerStatus that has a
         # finishedAt set.
-        container_statuses = self._pod.get("status", {}).get("container_statuses", [])
-        if not container_statuses:
-            return False
-
-        for cstatus in container_statuses:
-            # If the terminated field is not set, the pod is still running. Too early
-            # to determine if any container failed.
-            terminated = cstatus.get("state", {}).get("terminated", {})
-            if not terminated:
-                return False
-
-            # If the terminated field is set but the `finished_at` field is not set,
-            # the pod is still considered as running.
-            if not terminated.get("finished_at"):
-                return False
-
-        # If we got until here, the containers were marked terminated and their
-        # finishedAt was set.
-        return True
+        pass
 
     @property
     def is_running(self):
         # Returns true if the container is running.
-        if self.is_done:
-            return False
-
-        return not self._are_pod_containers_done
+        pass
 
     @property
     def is_waiting(self):
-        return not self.is_done and not self.is_running
+        pass
 
     @property
     def reason(self):
-        if self.is_done:
-            if self.has_succeeded:
-                return 0, None
-            # Best effort since Pod object can disappear on us at anytime
-            else:
-                if self._pod.get("status", {}).get("phase") not in (
-                    "Succeeded",
-                    "Failed",
-                ):
-                    # If pod status is dirty, check for newer status
-                    self._pod = self._fetch_pod()
-                if self._pod:
-                    if self._pod.get("status", {}).get("container_statuses") is None:
-                        # We're done, but no container_statuses is set
-                        # This can happen when the pod is evicted
-                        return None, ": ".join(
-                            filter(
-                                None,
-                                [
-                                    self._pod.get("status", {}).get("reason"),
-                                    self._pod.get("status", {}).get("message"),
-                                ],
-                            )
-                        )
-
-                    for k, v in (
-                        self._pod.get("status", {})
-                        .get("container_statuses", [{}])[0]
-                        .get("state", {})
-                        .items()
-                    ):
-                        if v is not None:
-                            return v.get("exit_code"), ": ".join(
-                                filter(
-                                    None,
-                                    [v.get("reason"), v.get("message")],
-                                )
-                            )
-        return None, None
+        pass

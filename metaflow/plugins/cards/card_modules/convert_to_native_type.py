@@ -113,47 +113,7 @@ class TaskToDict:
 
     def _create_task_data_dict(self, task):
 
-        task_data_dict = {}
-        type_inferred_objects = {"images": {}, "tables": {}}
-        for data in task:
-            # Check if artifact size exceeds the maximum allowed size
-            if data.size > self._max_artifact_size:
-                # Skip artifacts that are too large
-                task_data_dict[data.id] = dict(
-                    type="skipped",
-                    data=f"<artifact too large: {data.size} bytes, max: {self._max_artifact_size} bytes>",
-                    large_object=True,
-                    supported_type=False,
-                    only_repr=self._only_repr,
-                    name=data.id,
-                )
-                continue
-
-            try:
-                data_object = data.data
-                task_data_dict[data.id] = self._convert_to_native_type(data_object)
-                task_data_dict[data.id]["name"] = data.id
-            except ModuleNotFoundError as e:
-                data_object = "<unable to unpickle>"
-                # this means pickle couldn't find the module.
-                task_data_dict[data.id] = dict(
-                    type=e.name,
-                    data=data_object,
-                    large_object=False,
-                    supported_type=False,
-                    only_repr=self._only_repr,
-                    name=data.id,
-                )
-
-            # Resolve special types.
-            type_resolved_obj = self._extract_type_infered_object(data_object)
-            if type_resolved_obj is not None:
-                if type_resolved_obj.is_image:
-                    type_inferred_objects["images"][data.id] = type_resolved_obj.data
-                elif type_resolved_obj.is_table:
-                    type_inferred_objects["tables"][data.id] = type_resolved_obj.data
-
-        return task_data_dict, type_inferred_objects
+        pass
 
     def object_type(self, object):
         return self._get_object_type(object)
@@ -182,23 +142,7 @@ class TaskToDict:
 
     def _extract_type_infered_object(self, data_object):
         # check images
-        obj_type_name = self._get_object_type(data_object)
-        if obj_type_name == "bytes":
-            # Works for python 3.1+
-            from metaflow._vendor import imghdr
-
-            resp = imghdr.what(None, h=data_object)
-            # Only accept types supported on the web
-            # https://developer.mozilla.org/en-US/docs/Web/Media/Formats/Image_types
-            if resp is not None and resp in ["gif", "png", "jpeg", "webp"]:
-                return TypeResolvedObject(
-                    self._parse_image(data_object, resp), True, False
-                )
-        elif obj_type_name == "pandas.core.frame.DataFrame":
-            return TypeResolvedObject(
-                self._parse_pandas_dataframe(data_object), False, True
-            )
-        return None
+        pass
 
     def _parse_image(self, dataobject, img_type):
         return "data:image/%s;base64, %s" % (
@@ -286,49 +230,37 @@ class TaskToDict:
         return self._repr
 
     def _parse_tuple(self, data_object):
-        return self._parse_list([obj for obj in data_object])
+        pass
 
     def _parse_nonetype(self, data_object):
-        return data_object
+        pass
 
     def _parse_set(self, data_object):
-        return self._parse_frozenset(data_object)
+        pass
 
     def _parse_frozenset(self, data_object):
-        ret_vals = []
-        for obj in list(data_object):
-            (
-                data_obj,
-                obj_type_name,
-                supported_type,
-                large_object,
-            ) = self._to_native_type(obj)
-            ret_vals.append(data_obj)
-        return ret_vals
+        pass
 
     def _parse_bytearray(self, data_object):
-        try:
-            return data_object.decode("utf-8")
-        except UnicodeDecodeError as e:
-            return self._get_repr().repr(data_object)
+        pass
 
     def _parse_str(self, data_object):
-        return data_object
+        pass
 
     def _parse_datetime_datetime(self, data_object):
-        return data_object.strftime(TIME_FORMAT)
+        pass
 
     def _parse_bool(self, data_object):
-        return data_object
+        pass
 
     def _parse_decimal_decimal(self, data_object):
-        return float(data_object)
+        pass
 
     def _parse_type(self, data_object):
-        return data_object.__name__
+        pass
 
     def _parse_range(self, data_object):
-        return self._get_repr().repr(data_object)
+        pass
 
     @staticmethod
     def _parse_pandas_column(column_object):
@@ -342,132 +274,31 @@ class TaskToDict:
         # and truncates it to 30 characters.
         # If there is any form of TypeError or ValueError we set the column value to "Unsupported Type"
         # We also set columns which are have null values to "null" strings
-        time_format = "%Y-%m-%dT%H:%M:%S%Z"
-        truncate_long_objects = lambda x: (
-            x.astype("string").str.slice(0, 30) + "..."
-            if len(x) > 0 and x.astype("string").str.len().max() > 30
-            else x.astype("string")
-        )
-        type_parser = {
-            "int64": lambda x: x,
-            "float64": lambda x: x,
-            "bool": lambda x: x,
-            "object": lambda x: truncate_long_objects(x.fillna("null")),
-            "category": truncate_long_objects,
-        }
-
-        partial_type_name_match_parsers = {
-            "complex": {
-                "complex": lambda x: x.astype("string"),
-            },
-            "datetime": {
-                "datetime64": lambda x: x.dt.strftime(time_format),
-                "timedelta": lambda x: x.dt.total_seconds(),
-            },
-            "interval": {
-                "interval": lambda x: x.astype("string"),
-            },
-            "period": {
-                "period": lambda x: x.astype("string"),
-            },
-        }
-
-        def _match_partial_type():
-            col_type = column_object.dtype
-            for _, type_parsers in partial_type_name_match_parsers.items():
-                for type_name, parser in type_parsers.items():
-                    if type_name in str(col_type):
-                        return parser(column_object)
-            return None
-
-        try:
-            col_type = str(column_object.dtype)
-            if col_type in type_parser:
-                return type_parser[col_type](column_object.fillna("null"))
-            else:
-                parsed_col = _match_partial_type()
-                if parsed_col is not None:
-                    return parsed_col.fillna("null")
-            return truncate_long_objects(column_object.fillna("null"))
-        except ValueError as e:
-            return "Unsupported type: {0}".format(col_type)
-        except TypeError as e:
-            return "Unsupported type: {0}".format(col_type)
+        pass
 
     def _parse_pandas_dataframe(self, data_object, truncate=True):
-        headers = list(data_object.columns)
-        data = data_object
-        if truncate:
-            data = data_object.head()
-        index_column = data.index
-
-        # We explicitly cast the `index_column` object to an `Index` or `MultiIndex` having JSON-castable values.
-        if index_column.__class__.__name__ == "MultiIndex":
-            from pandas import MultiIndex
-
-            cols = [
-                self._parse_pandas_column(
-                    index_column.get_level_values(name).to_series()
-                )
-                for name in index_column.names
-            ]
-            index_column = MultiIndex.from_arrays(cols, names=index_column.names)
-        else:
-            from pandas import Index
-
-            index_column = Index(self._parse_pandas_column(index_column.to_series()))
-
-        for col in data.columns:
-            data[col] = self._parse_pandas_column(data[col])
-
-        data_vals = data.values.tolist()
-        for row, idx in zip(data_vals, index_column.values.tolist()):
-            row.insert(0, idx)
-        return dict(
-            full_size=(
-                # full_size is a tuple of (num_rows,num_columns)
-                len(data_object),
-                len(headers),
-            ),
-            headers=[""] + headers,
-            data=data_vals,
-            truncated=truncate,
-        )
+        pass
 
     def _parse_numpy_ndarray(self, data_object):
-        return data_object.tolist()
+        pass
 
     def _parse_dict(self, data_object):
-        data_dict = {}
-        for d in data_object:
-            (
-                data_obj,
-                obj_type_name,
-                supported_type,
-                large_object,
-            ) = self._to_native_type(data_object[d])
-            data_dict[d] = data_obj
-        return data_dict
+        pass
 
     def _parse_float(self, data_object):
-        return data_object
+        pass
 
     def _parse_complex(self, data_object):
-        return str(data_object)
+        pass
 
     def _parse_int(self, data_object):
-        return data_object
+        pass
 
     def _parse_exception(self, data_object):
-        repr = self._get_repr()
-        return repr.repr(data_object)
+        pass
 
     def _parse_list(self, data_object):
-        data_list = []
-        for obj in data_object:
-            data_obj, _, _, _ = self._to_native_type(obj)
-            data_list.append(data_obj)
-        return data_list
+        pass
 
     def _parse_bytes(self, data_object):
         # encode bytes to base64 as they maybe images.

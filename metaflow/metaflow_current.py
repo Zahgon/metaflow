@@ -85,7 +85,7 @@ class Current(object):
         bool
             True if called inside a run, False otherwise.
         """
-        return self._is_running
+        pass
 
     @property
     def flow_name(self) -> Optional[str]:
@@ -97,7 +97,7 @@ class Current(object):
         str, optional
             Flow name.
         """
-        return self._flow_name
+        pass
 
     @property
     def run_id(self) -> Optional[str]:
@@ -109,7 +109,7 @@ class Current(object):
         str, optional
             Run ID.
         """
-        return self._run_id
+        pass
 
     @property
     def step_name(self) -> Optional[str]:
@@ -121,7 +121,7 @@ class Current(object):
         str, optional
             Step name.
         """
-        return self._step_name
+        pass
 
     @property
     def task_id(self) -> Optional[str]:
@@ -150,7 +150,7 @@ class Current(object):
         int
             The retry count.
         """
-        return self._retry_count
+        pass
 
     @property
     def origin_run_id(self) -> Optional[str]:
@@ -169,7 +169,7 @@ class Current(object):
         str, optional
             Run ID of the original run.
         """
-        return self._origin_run_id
+        pass
 
     @property
     def pathspec(self) -> Optional[str]:
@@ -209,17 +209,7 @@ class Current(object):
         Task, optional
             Current task.
         """
-        from metaflow import Task  # Prevent circular dependency
-
-        pathspec_components = (
-            self._flow_name,
-            self._run_id,
-            self._step_name,
-            self._task_id,
-        )
-        if any(v is None for v in pathspec_components):
-            return None
-        return Task("/".join(pathspec_components), _namespace_check=False)
+        pass
 
     @property
     def run(self) -> Optional["metaflow.Run"]:
@@ -260,7 +250,7 @@ class Current(object):
         str, optional
             User name.
         """
-        return self._username
+        pass
 
     @property
     def tags(self):
@@ -269,7 +259,7 @@ class Current(object):
 
         Access tags through the Run object instead.
         """
-        return self._tags
+        pass
 
     @property
     def tempdir(self) -> Optional[str]:
@@ -281,7 +271,7 @@ class Current(object):
         str, optional
             Temporary director.
         """
-        return self._tempdir
+        pass
 
 
 # instantiate the Current singleton. This will be populated

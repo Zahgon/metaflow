@@ -59,10 +59,6 @@ class Message(email.message.Message):
         """
 
         def transform(key):
-            value = self.get_all(key) if key in self.multiple_use_keys else self[key]
-            if key == 'Keywords':
-                value = re.split(r'\s+', value)
-            tk = key.lower().replace('-', '_')
-            return tk, value
+            pass
 
         return dict(map(transform, map(FoldedCase, self)))

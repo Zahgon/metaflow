@@ -144,8 +144,7 @@ def cli():
 )
 @click.pass_obj
 def airflow(obj, name=None):
-    obj.check(obj.graph, obj.flow, obj.environment, pylint=obj.pylint)
-    obj.dag_name, obj.token_prefix, obj.is_project = resolve_dag_name(name)
+    pass
 
 
 @airflow.command(help="Compile a new version of this flow to Airflow DAG.")
@@ -433,32 +432,4 @@ def _validate_workflow(flow, graph, flow_datastore, metadata, workflow_timeout):
 
 
 def resolve_dag_name(name):
-    project = current.get("project_name")
-    is_project = False
-
-    if project:
-        is_project = True
-        if name:
-            raise MetaflowException(
-                "--name is not supported for @projects. " "Use --branch instead."
-            )
-        dag_name = current.project_flow_name
-        if dag_name and VALID_NAME.search(dag_name):
-            raise MetaflowException(
-                "Name '%s' contains invalid characters. Please construct a name using regex %s"
-                % (dag_name, VALID_NAME.pattern)
-            )
-        project_branch = to_bytes(".".join((project, current.branch_name)))
-        token_prefix = (
-            "mfprj-%s"
-            % to_unicode(base64.b32encode(sha1(project_branch).digest()))[:16]
-        )
-    else:
-        if name and VALID_NAME.search(name):
-            raise MetaflowException(
-                "Name '%s' contains invalid characters. Please construct a name using regex %s"
-                % (name, VALID_NAME.pattern)
-            )
-        dag_name = name if name else current.flow_name
-        token_prefix = dag_name
-    return dag_name, token_prefix.lower(), is_project
+    pass

@@ -76,7 +76,7 @@ class _AzureRootClient(object):
         self._shared_access_signature = shared_access_signature
 
     def get_datastore_root(self):
-        return self._datastore_root
+        pass
 
     def get_blob_container_client(self):
         if self._shared_access_signature:
@@ -113,11 +113,7 @@ class _AzureRootClient(object):
     # to be performed by thread or process pool workers.
     def is_file_single(self, path):
         """Drives AzureStorage.is_file()"""
-        try:
-            blob = self.get_blob_client(path)
-            return blob.exists()
-        except Exception as e:
-            process_exception(e)
+        pass
 
     def save_bytes_single(
         self,
@@ -125,133 +121,15 @@ class _AzureRootClient(object):
         overwrite=False,
     ):
         """Drives AzureStorage.save_bytes()"""
-        try:
-            path, tmpfile, metadata = path_tmpfile_metadata_triple
-
-            metadata_to_upload = None
-            if metadata:
-                metadata_to_upload = {
-                    # Azure metadata rules:
-                    # https://docs.microsoft.com/en-us/azure/storage/blobs/storage-blob-properties-metadata#set-and-retrieve-metadata
-                    # https://docs.microsoft.com/en-us/rest/api/storageservices/setting-and-retrieving-properties-and-metadata-for-blob-resources#Subheading1
-                    "metaflow_user_attributes": json.dumps(metadata),
-                }
-            blob = self.get_blob_client(path)
-            from azure.core.exceptions import ResourceExistsError
-
-            with open(tmpfile, "rb") as byte_stream:
-                try:
-                    # This is a racy existence check worth doing.
-                    # It is good enough 99.9% of the time.
-                    # Depending on ResourceExistsError is more costly, though
-                    # we are still going to handle it right.
-
-                    # The default timeout in the Azure blobstore python SDK
-                    # doesn't work well on slower network connections and largish
-                    # files. Hence increasing the connection_timeout below.
-                    # For more details, see this:
-                    # https://github.com/Azure/azure-sdk-for-python/issues/23232
-                    if overwrite or not blob.exists():
-                        blob.upload_blob(
-                            byte_stream,
-                            overwrite=overwrite,
-                            metadata=metadata_to_upload,
-                            max_concurrency=AZURE_STORAGE_UPLOAD_MAX_CONCURRENCY,
-                            connection_timeout=14400,
-                        )
-                except ResourceExistsError:
-                    if overwrite:
-                        # this is an unexpected condition - operation should not complain about
-                        # resource exists if we already said it's fine to overwrite
-                        raise
-                    else:
-                        # we did not want to overwrite. We swallow the exception because the behavior we
-                        # want is "try to upload, but just no-op if already exists".
-                        # this is consistent with S3 and Local implementations.
-                        #
-                        # Note: In other implementations, we may do a pre-upload object existence check.
-                        # Race conditions are possible in those implementations - and that appears to
-                        # be tolerated by our datastore usage patterns.
-                        #
-                        # For Azure, we let azure-storage-blob and underlying REST API handle this. It looks
-                        # race free (as of 6/28/2022)
-                        pass
-        except Exception as e:
-            process_exception(e)
+        pass
 
     def load_bytes_single(self, tmpdir, key):
         """Drives AzureStorage.load_bytes()"""
-        from azure.core.exceptions import ResourceNotFoundError
-
-        try:
-            blob = self.get_blob_client(key)
-            try:
-                blob_properties = blob.get_blob_properties()
-            except ResourceNotFoundError:
-                # load_bytes() needs to return None for keys that don't exist
-                return key, None, None
-            tmp_filename = os.path.join(tmpdir, str(uuid.uuid4()))
-            try:
-                with open(tmp_filename, "wb") as f:
-                    blob.download_blob(
-                        max_concurrency=AZURE_STORAGE_DOWNLOAD_MAX_CONCURRENCY
-                    ).readinto(f)
-                metaflow_user_attributes = None
-                if (
-                    blob_properties.metadata
-                    and "metaflow_user_attributes" in blob_properties.metadata
-                ):
-                    metaflow_user_attributes = json.loads(
-                        blob_properties.metadata["metaflow_user_attributes"]
-                    )
-            except Exception:
-                # clean up the tmp file for the one specific failed load
-                if os.path.exists(tmp_filename):
-                    os.unlink(tmp_filename)
-                raise
-            return key, tmp_filename, metaflow_user_attributes
-        except Exception as e:
-            process_exception(e)
+        pass
 
     def list_content_single(self, path):
         """Drives AzureStorage.list_content()"""
-        try:
-            result = []
-            # all query paths are assumed to be folders. This replicates S3 behavior.
-            path = path.rstrip("/") + "/"
-            full_path = self.get_blob_full_path(path)
-            container = self.get_blob_container_client()
-            # "file" blobs show up as BlobProperties. We assume we always have "blob_type" key
-            # "directories" show up as BlobPrefix. We assume we never have "blob_type" key
-            for blob_properties_or_prefix in container.walk_blobs(
-                name_starts_with=full_path
-            ):
-                name = blob_properties_or_prefix.name
-                # there are other ways. Like checking the returned name ends with slash.
-                # But checking blob_type is more robust
-                is_file = blob_properties_or_prefix.has_key("blob_type")
-                if not is_file:
-                    # for directories we don't want trailing slashes in results
-                    name = name.rstrip("/")
-
-                # Now massage the resulting blob paths - we need to strip off the common blob prefix
-                _, top_level_blob_prefix = parse_azure_full_path(
-                    self.get_datastore_root()
-                )
-                if (
-                    top_level_blob_prefix is not None
-                    and name[: len(top_level_blob_prefix)] == top_level_blob_prefix
-                ):
-                    name = name[len(top_level_blob_prefix) + 1 :]
-
-                # DataStorage.list_content_result is not pickle-able, because it is defined
-                # inline as a class member. So let's just return a regular tuple. list_content()
-                # can pack it up later.
-                # TODO(jackie) Why is it defined as a class member at all? Probably should not be.
-                result.append((name, is_file))
-            return result
-        except Exception as e:
-            process_exception(e)
+        pass
 
 
 class AzureStorage(DataStoreStorage):
@@ -271,14 +149,7 @@ class AzureStorage(DataStoreStorage):
     @handle_exceptions
     def _get_default_token(self):
         # either we never got a default token, or the one we got is expiring in 5 min
-        if not self._default_scope_token or (
-            self._default_scope_token.expires_on - time.time() < 300
-        ):
-            credential = create_cacheable_azure_credential()
-            self._default_scope_token = credential.get_token(
-                AZURE_STORAGE_DEFAULT_SCOPE
-            )
-        return self._default_scope_token
+        pass
 
     @property
     def root_client(self):
@@ -287,12 +158,7 @@ class AzureStorage(DataStoreStorage):
 
         Speed up applies mainly to the "no access key" path.
         """
-        if self._root_client is None:
-            self._root_client = _AzureRootClient(
-                datastore_root=self.datastore_root,
-                token=self._get_default_token(),
-            )
-        return self._root_client
+        pass
 
     @classmethod
     def get_datastore_root_from_config(cls, echo, create_on_absent=True):

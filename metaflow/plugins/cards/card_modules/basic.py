@@ -741,10 +741,10 @@ class DefaultCard(MetaflowCard):
         return pt.render(RENDER_TEMPLATE, data_dict)
 
     def render_runtime(self, task, data):
-        return self.render(task, runtime=True)
+        pass
 
     def refresh(self, task, data):
-        return data["components"]
+        pass
 
     def reload_content_token(self, task, data):
         """
@@ -805,10 +805,10 @@ class BlankCard(MetaflowCard):
         return pt.render(RENDER_TEMPLATE, data_dict)
 
     def render_runtime(self, task, data):
-        return self.render(task, runtime=True)
+        pass
 
     def refresh(self, task, data):
-        return data["components"]
+        pass
 
     def reload_content_token(self, task, data):
         """

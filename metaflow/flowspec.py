@@ -142,12 +142,11 @@ class _FlowState(MutableMapping):
 
     @property
     def self_data(self):
-        self._merged_data.clear()
-        return self._self_data
+        pass
 
     @property
     def inherited_data(self):
-        return self._inherited
+        pass
 
     def _merge_value(self, inherited_value, self_value):
         if self_value is None:
@@ -327,19 +326,16 @@ class FlowSpec(metaclass=FlowSpecMeta):
         str
             A string containing the name of the script
         """
-        fname = inspect.getfile(self.__class__)
-        if fname.endswith(".pyc"):
-            fname = fname[:-1]
-        return os.path.basename(fname)
+        pass
 
     @property
     def _flow_decorators(self):
         # Backward compatible method to access flow decorators
-        return self._flow_state[FlowStateItems.FLOW_DECORATORS]
+        pass
 
     @property
     def _flow_mutators(self):
-        return self._flow_state[FlowStateItems.FLOW_MUTATORS]
+        pass
 
     @classmethod
     def _check_parameters(cls, config_parameters=False):
@@ -602,7 +598,7 @@ class FlowSpec(metaclass=FlowSpecMeta):
         """
         [Legacy function - do not use]
         """
-        return cmd_with_io.cmd(cmdline, input=input, output=output)
+        pass
 
     @property
     def index(self) -> Optional[int]:
@@ -641,7 +637,7 @@ class FlowSpec(metaclass=FlowSpecMeta):
         object, optional
             Input passed to the foreach task.
         """
-        return self._find_input()
+        pass
 
     def foreach_stack(self) -> Optional[List[Tuple[int, int, Any]]]:
         """

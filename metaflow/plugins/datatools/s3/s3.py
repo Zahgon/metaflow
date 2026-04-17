@@ -69,8 +69,7 @@ def check_s3_deps(func):
     """
 
     def _inner_func(*args, **kwargs):
-        _check_and_init_s3_deps()
-        return func(*args, **kwargs)
+        pass
 
     return _inner_func
 
@@ -224,7 +223,7 @@ class S3Object(object):
         bool
             True if the contents of this object have been downloaded.
         """
-        return bool(self._path)
+        pass
 
     @property
     def url(self) -> str:
@@ -309,8 +308,7 @@ class S3Object(object):
         str
             Contents of the object as text.
         """
-        if self._path:
-            return self.blob.decode("utf-8", errors="replace")
+        pass
 
     @property
     def size(self) -> Optional[int]:
@@ -324,7 +322,7 @@ class S3Object(object):
         int
             Size of the object in bytes, if the object exists.
         """
-        return self._size
+        pass
 
     @property
     def has_info(self) -> bool:
@@ -340,12 +338,7 @@ class S3Object(object):
         bool
             True if additional metadata is available.
         """
-        return (
-            self._content_type is not None
-            or self._metadata is not None
-            or self._range_info is not None
-            or self._encryption is not None
-        )
+        pass
 
     @property
     def metadata(self) -> Optional[Dict[str, str]]:
@@ -370,7 +363,7 @@ class S3Object(object):
         str
             Content type or None if the content type is undefined.
         """
-        return self._content_type
+        pass
 
     @property
     def encryption(self) -> Optional[str]:
@@ -382,7 +375,7 @@ class S3Object(object):
         str
             Server-side-encryption type or None if parameter is not set.
         """
-        return self._encryption
+        pass
 
     @property
     def range_info(self) -> Optional[RangeInfo]:
@@ -402,7 +395,7 @@ class S3Object(object):
             the `S3Object` doesn't correspond to a partially downloaded file,
             returns None.
         """
-        return self._range_info
+        pass
 
     @property
     def last_modified(self) -> Optional[int]:
@@ -414,7 +407,7 @@ class S3Object(object):
         int
             Unix timestamp corresponding to the last modified time.
         """
-        return self._last_modified
+        pass
 
     def __str__(self):
         if self._path:
@@ -749,17 +742,7 @@ class S3(object):
         List[S3Object]
             S3Objects under the given paths.
         """
-
-        def _list(keys):
-            if keys is None:
-                keys = [None]
-            res = self._read_many_files(
-                "list", map(self._url_and_range, keys), recursive=True
-            )
-            for s3prefix, s3url, size in res:
-                yield s3prefix, s3url, None, int(size)
-
-        return list(starmap(S3Object, _list(keys)))
+        pass
 
     def info(self, key: Optional[str] = None, return_missing: bool = False) -> S3Object:
         """
@@ -789,14 +772,7 @@ class S3(object):
         src = urlparse(url, allow_fragments=False)
 
         def _info(s3, tmp):
-            resp = s3.head_object(Bucket=src.netloc, Key=src.path.lstrip('/"'))
-            return {
-                "content_type": resp.get("ContentType"),
-                "metadata": resp.get("Metadata", {}),
-                "size": resp["ContentLength"],
-                "last_modified": get_timestamp(resp["LastModified"]),
-                "encryption": resp.get("ServerSideEncryption"),
-            }
+            pass
 
         info_results = None
         try:
@@ -917,53 +893,7 @@ class S3(object):
         src = urlparse(url, allow_fragments=False)
 
         def _download(s3, tmp):
-            if r:
-                resp = s3.get_object(
-                    Bucket=src.netloc, Key=src.path.lstrip("/"), Range=r
-                )
-                # Format is bytes start-end/total; both start and end are inclusive so
-                # a 500 bytes file will be `bytes 0-499/500` for the entire file.
-                range_result = resp["ContentRange"]
-                range_result_match = RANGE_MATCH.match(range_result)
-                if range_result_match is None:
-                    raise RuntimeError(
-                        "Wrong format for ContentRange: %s" % str(range_result)
-                    )
-                range_result = RangeInfo(
-                    int(range_result_match.group("total")),
-                    request_offset=int(range_result_match.group("start")),
-                    request_length=int(range_result_match.group("end"))
-                    - int(range_result_match.group("start"))
-                    + 1,
-                )
-            else:
-                resp = s3.get_object(Bucket=src.netloc, Key=src.path.lstrip("/"))
-                range_result = None
-            sz = resp["ContentLength"]
-            if range_result is None:
-                range_result = RangeInfo(sz, request_offset=0, request_length=sz)
-            if not r and sz > DOWNLOAD_FILE_THRESHOLD:
-                # In this case, it is more efficient to use download_file as it
-                # will download multiple parts in parallel (it does it after
-                # multipart_threshold)
-                s3.download_file(src.netloc, src.path.lstrip("/"), tmp)
-            else:
-                with open(tmp, mode="wb") as t:
-                    read_in_chunks(t, resp["Body"], sz, DOWNLOAD_MAX_CHUNK)
-            if return_info:
-                return {
-                    "content_type": resp.get("ContentType"),
-                    # Since Metaflow can also use S3-compatible storage like MinIO,
-                    # there maybe some keys missing in the responses given by different S3-compatible object stores.
-                    # MinIO is generally accessed via HTTPS, and so it's encrpytion scheme is
-                    # TLS/SSL. This is why the `ServerSideEncryption` key is not present
-                    # in the response from MinIO.
-                    "encryption": resp.get("ServerSideEncryption"),
-                    "metadata": resp.get("Metadata", {}),
-                    "range_result": range_result,
-                    "last_modified": get_timestamp(resp["LastModified"]),
-                }
-            return None
+            pass
 
         addl_info = None
         try:
@@ -1215,15 +1145,7 @@ class S3(object):
 
         def _upload(s3, _):
             # We make sure we are at the beginning in case we are retrying
-            blob.seek(0)
-
-            # We use manual tracing here because boto3 instrumentation
-            # has an issue with upload_fileobj losing track of tracing context
-            # https://github.com/open-telemetry/opentelemetry-python-contrib/issues/298
-            with tracing.traced("s3.upload_fileobj", {"path": src.path}):
-                s3.upload_fileobj(
-                    blob, src.netloc, src.path.lstrip("/"), ExtraArgs=extra_args
-                )
+            pass
 
         if overwrite:
             self._one_boto_op(_upload, url, create_tmp_file=False)
@@ -1345,31 +1267,7 @@ class S3(object):
         List[Tuple[str, str]]
             List of `(key, url)` pairs corresponding to the files uploaded.
         """
-
-        def _check():
-            for key_path in key_paths:
-                if isinstance(key_path, S3PutObject):
-                    key = key_path.key
-                    path = key_path.path
-                else:
-                    key = key_path[0]
-                    path = key_path[1]
-                store_info = {
-                    "key": key,
-                    "content_type": getattr(key_path, "content_type", None),
-                }
-                metadata = getattr(key_path, "metadata", None)
-                if metadata:
-                    store_info["metadata"] = {
-                        "metaflow-user-attributes": json.dumps(metadata)
-                    }
-                if self._encryption:
-                    store_info["encryption"] = self._encryption
-                if not os.path.exists(path):
-                    raise MetaflowS3NotFound("Local file not found: %s" % path)
-                yield path, self._url(key), store_info
-
-        return self._put_many_files(_check(), overwrite)
+        pass
 
     def _one_boto_op(self, op, url, create_tmp_file=True):
         error = ""

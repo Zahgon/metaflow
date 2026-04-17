@@ -133,11 +133,7 @@ class ExceptionMetaClass(type):
             )
 
         def _do_str(self):
-            text = self._exception_str
-            text += "\n\n===== Remote (on server) traceback =====\n"
-            text += self._exception_tb
-            text += "========================================\n"
-            return text
+            pass
 
         cls.__str__ = _do_str
         cls.__repr__ = lambda self: self._exception_repr

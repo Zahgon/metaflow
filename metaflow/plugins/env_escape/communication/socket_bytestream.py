@@ -15,17 +15,7 @@ MAX_MSG_SIZE = 2097152  # Send/Receive 2 MB at a time
 class SocketByteStream(ByteStream):
     @classmethod
     def connect(cls, host, port):
-        family, socktype, proto, _, sockaddr = socket.getaddrinfo(
-            host, port, socket.AF_INET, socket.SOCK_STREAM
-        )
-        try:
-            sock = socket.socket(family=family, type=socktype)
-            sock.settimeout(CONNECT_TIMEOUT)
-            __try_op__("connect", sock.connect, CONNECT_RETRY, sockaddr)
-            return cls(sock)
-        except BaseException:
-            sock.close()
-            raise
+        pass
 
     @classmethod
     def unixconnect(cls, path):
@@ -98,7 +88,7 @@ class SocketByteStream(ByteStream):
 
     @property
     def is_closed(self):
-        return self._is_closed
+        pass
 
     def fileno(self):
         try:

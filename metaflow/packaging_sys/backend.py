@@ -21,7 +21,7 @@ class PackagingBackend(ABC):
 
     @classmethod
     def backend_type(cls) -> str:
-        return cls.type
+        pass
 
     @classmethod
     @abstractmethod
@@ -98,27 +98,18 @@ class PackagingBackend(ABC):
         pass
 
     def has_member(self, name: str) -> bool:
-        if self._archive:
-            return self.cls_has_member(self._archive, name)
-        raise ValueError("Cannot check for member in an uncreated archive")
+        pass
 
     def get_member(self, name: str) -> Optional[bytes]:
-        if self._archive:
-            return self.cls_get_member(self._archive, name)
-        raise ValueError("Cannot get member from an uncreated archive")
+        pass
 
     def extract_members(
         self, members: Optional[List[Any]] = None, dest_dir: str = "."
     ) -> None:
-        if self._archive:
-            self.cls_extract_members(self._archive, members, dest_dir)
-        else:
-            raise ValueError("Cannot extract from an uncreated archive")
+        pass
 
     def list_names(self) -> Optional[List[str]]:
-        if self._archive:
-            return self.cls_list_names(self._archive)
-        raise ValueError("Cannot list names from an uncreated archive")
+        pass
 
     def __enter__(self):
         self.create()

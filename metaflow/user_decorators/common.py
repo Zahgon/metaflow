@@ -103,17 +103,7 @@ class ClassPath_Trie:
         return node.end_value or node.value
 
     def unique_prefix_for_type(self, value: type) -> Optional[str]:
-        node = self._value_to_node.get(value, None)
-        if node is None:
-            return None
-        components = []
-        while node:
-            if node.end_value == value:
-                components = []
-            if node.component is not None:
-                components.append(node.component)
-            node = node.parent
-        return ".".join(components)
+        pass
 
     def get_unique_prefixes(self) -> Dict[str, type]:
         """

@@ -69,38 +69,7 @@ class MovieStatsFlow(FlowSpec):
         """
         Compute statistics for a single genre.
         """
-
-        # The genre currently being processed is a class property called
-        # 'input'.
-        self.genre = self.input
-        print("Computing statistics for %s" % self.genre)
-
-        # Find all the movies that have this genre and build a dataframe with
-        # just those movies and just the columns of interest.
-        selector = [self.genre in row for row in self.dataframe["genres"]]
-
-        for col in self.dataframe.keys():
-            self.dataframe[col] = [
-                col for col, is_genre in zip(self.dataframe[col], selector) if is_genre
-            ]
-
-        # Sort by gross box office and drop unused column.
-        argsort_indices = sorted(
-            range(len(self.dataframe["gross"])), key=self.dataframe["gross"].__getitem__
-        )
-        for col in self.dataframe.keys():
-            self.dataframe[col] = [self.dataframe[col][idx] for idx in argsort_indices]
-        del self.dataframe["title_year"]
-
-        # Get some statistics on the gross box office for these titles.
-        n_points = len(self.dataframe["movie_title"])
-        self.quartiles = []
-        for cut in [0.25, 0.5, 0.75]:
-            idx = 0 if n_points < 2 else round(n_points * cut)
-            self.quartiles.append(self.dataframe["gross"][idx])
-
-        # Join the results from other genres.
-        self.next(self.join)
+        pass
 
     @step
     def join(self, inputs):

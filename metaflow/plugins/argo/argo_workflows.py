@@ -313,35 +313,15 @@ class ArgoWorkflows(object):
 
     @staticmethod
     def get_workflow_status(flow_name, name):
-        client = ArgoClient(namespace=KUBERNETES_NAMESPACE)
-        # TODO: Only look for workflows for the specified flow
-        workflow = client.get_workflow(name)
-        if workflow:
-            # return workflow phase for now
-            status = workflow.get("status", {}).get("phase")
-            return status
-        else:
-            raise ArgoWorkflowsException(
-                "No execution found for {flow_name}/{run_id} in Argo Workflows.".format(
-                    flow_name=flow_name, run_id=name
-                )
-            )
+        pass
 
     @staticmethod
     def suspend(name):
-        client = ArgoClient(namespace=KUBERNETES_NAMESPACE)
-
-        client.suspend_workflow(name)
-
-        return True
+        pass
 
     @staticmethod
     def unsuspend(name):
-        client = ArgoClient(namespace=KUBERNETES_NAMESPACE)
-
-        client.unsuspend_workflow(name)
-
-        return True
+        pass
 
     @staticmethod
     def parse_incident_io_metadata(metadata: List[str] = None):
@@ -4162,8 +4142,7 @@ class ObjectMeta(object):
         return self
 
     def generate_name(self, generate_name):
-        self.payload["generateName"] = generate_name
-        return self
+        pass
 
     def label(self, key, value):
         self.payload["labels"][key] = str(value)
@@ -4237,16 +4216,14 @@ class WorkflowSpec(object):
         return self
 
     def automount_service_account_token(self, mount=True):
-        self.payload["automountServiceAccountToken"] = mount
-        return self
+        pass
 
     def arguments(self, arguments):
         self.payload["arguments"] = arguments.to_json()
         return self
 
     def archive_logs(self, archive_logs=True):
-        self.payload["archiveLogs"] = archive_logs
-        return self
+        pass
 
     def entrypoint(self, entrypoint):
         self.payload["entrypoint"] = entrypoint
@@ -4332,11 +4309,7 @@ class Metadata(object):
     def labels_from(self, labels_from):
         # Only available in workflow_metadata
         # https://github.com/argoproj/argo-workflows/blob/master/examples/label-value-from-workflow.yaml
-        if "labelsFrom" not in self.payload:
-            self.payload["labelsFrom"] = {}
-        for k, v in labels_from.items():
-            self.payload["labelsFrom"].update({k: {"expression": v}})
-        return self
+        pass
 
     def to_json(self):
         return self.payload
@@ -4661,8 +4634,7 @@ class DAGTask(object):
     def inline(self, template):
         # We could have inlined the template here but
         # https://github.com/argoproj/argo-workflows/issues/7432 prevents us for now.
-        self.payload["inline"] = template.to_json()
-        return self
+        pass
 
     def when(self, when: str):
         self.payload["when"] = when
@@ -4813,13 +4785,10 @@ class EventDependency(object):
         return self
 
     def transform(self, event_dependency_transformer=None):
-        if event_dependency_transformer:
-            self.payload["transform"] = event_dependency_transformer
-        return self
+        pass
 
     def filters_logical_operator(self, logical_operator):
-        self.payload["filtersLogicalOperator"] = logical_operator.to_json()
-        return self
+        pass
 
     def to_json(self):
         return self.payload
@@ -4869,8 +4838,7 @@ class Trigger(object):
         return self
 
     def policy(self, trigger_policy):
-        self.payload["policy"] = trigger_policy.to_json()
-        return self
+        pass
 
     def to_json(self):
         return self.payload
@@ -4892,8 +4860,7 @@ class TriggerTemplate(object):
         return self
 
     def argo_workflow_trigger(self, argo_workflow_trigger):
-        self.payload["argoWorkflow"] = argo_workflow_trigger.to_json()
-        return self
+        pass
 
     def conditions_reset(self, cron, timezone):
         if cron:
@@ -4976,8 +4943,7 @@ class StandardK8STrigger(object):
         self.payload["operation"] = "create"
 
     def operation(self, operation):
-        self.payload["operation"] = operation
-        return self
+        pass
 
     def group(self, group):
         self.payload["group"] = group
@@ -5007,12 +4973,10 @@ class StandardK8STrigger(object):
         return self
 
     def live_object(self, live_object=True):
-        self.payload["liveObject"] = live_object
-        return self
+        pass
 
     def patch_strategy(self, patch_strategy):
-        self.payload["patchStrategy"] = patch_strategy
-        return self
+        pass
 
     def to_json(self):
         return self.payload

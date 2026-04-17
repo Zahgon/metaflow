@@ -1007,22 +1007,7 @@ def trigger(obj, run_id_file=None, deployer_attribute_file=None, **kwargs):
 @click.pass_obj
 def delete(obj, authorize=None):
     def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on Argo Workflows which was "
-            "deployed by the user *%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To delete this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you have it, call "
-            "this command:"
-        )
-        obj.echo("    argo-workflows delete --authorize MY_TOKEN", fg="green")
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more information '
-            "about production tokens."
-        )
+        pass
 
     # Cases and expected behaviours:
     # old name exists, new name does not exist -> delete old and do not fail on missing new
@@ -1095,39 +1080,7 @@ def delete(obj, authorize=None):
 @click.argument("run-id", required=True, type=str)
 @click.pass_obj
 def suspend(obj, run_id, authorize=None):
-    def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on Argo Workflows which was "
-            "deployed by the user *%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To suspend this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you have it, call "
-            "this command:"
-        )
-        obj.echo("    argo-workflows suspend RUN_ID --authorize MY_TOKEN", fg="green")
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more information '
-            "about production tokens."
-        )
-
-    workflows = _get_existing_workflow_names(obj)
-
-    for workflow_name in workflows:
-        validate_run_id(
-            workflow_name, obj.token_prefix, authorize, run_id, _token_instructions
-        )
-
-        # Trim prefix from run_id
-        name = run_id[5:]
-
-        workflow_suspended = ArgoWorkflows.suspend(name)
-
-        if workflow_suspended:
-            obj.echo("Suspended execution of *%s*" % run_id)
-            break  # no need to try out all workflow_names if we found the running one.
+    pass
 
 
 @argo_workflows.command(help="Unsuspend flow execution on Argo Workflows.")
@@ -1140,42 +1093,7 @@ def suspend(obj, run_id, authorize=None):
 @click.argument("run-id", required=True, type=str)
 @click.pass_obj
 def unsuspend(obj, run_id, authorize=None):
-    def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on Argo Workflows which was "
-            "deployed by the user *%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To unsuspend this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you have it, call "
-            "this command:"
-        )
-        obj.echo(
-            "    argo-workflows unsuspend RUN_ID --authorize MY_TOKEN",
-            fg="green",
-        )
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more information '
-            "about production tokens."
-        )
-
-    workflows = _get_existing_workflow_names(obj)
-
-    for workflow_name in workflows:
-        validate_run_id(
-            workflow_name, obj.token_prefix, authorize, run_id, _token_instructions
-        )
-
-        # Trim prefix from run_id
-        name = run_id[5:]
-
-        workflow_suspended = ArgoWorkflows.unsuspend(name)
-
-        if workflow_suspended:
-            obj.echo("Unsuspended execution of *%s*" % run_id)
-            break  # no need to try all workflow_names if we found one.
+    pass
 
 
 def validate_token(name, token_prefix, authorize, instructions_fn=None):
@@ -1219,40 +1137,18 @@ def validate_token(name, token_prefix, authorize, instructions_fn=None):
 
 
 def get_run_object(pathspec: str):
-    try:
-        return Run(pathspec, _namespace_check=False)
-    except MetaflowNotFound:
-        return None
+    pass
 
 
 def get_status_considering_run_object(status, run_obj):
-    remapped_status = remap_status(status)
-    if remapped_status == "Running" and run_obj is None:
-        return "Pending"
-    return remapped_status
+    pass
 
 
 @argo_workflows.command(help="Fetch flow execution status on Argo Workflows.")
 @click.argument("run-id", required=True, type=str)
 @click.pass_obj
 def status(obj, run_id):
-    if not run_id.startswith("argo-"):
-        raise RunIdMismatch(
-            "Run IDs for flows executed through Argo Workflows begin with 'argo-'"
-        )
-    obj.echo(
-        "Fetching status for run *{run_id}* for {flow_name} ...".format(
-            run_id=run_id, flow_name=obj.flow.name
-        ),
-        bold=True,
-    )
-    # Trim prefix from run_id
-    name = run_id[5:]
-    status = ArgoWorkflows.get_workflow_status(obj.flow.name, name)
-    run_obj = get_run_object("/".join((obj.flow.name, run_id)))
-    if status is not None:
-        status = get_status_considering_run_object(status, run_obj)
-        obj.echo_always(status)
+    pass
 
 
 @argo_workflows.command(help="Terminate flow execution on Argo Workflows.")
@@ -1266,22 +1162,7 @@ def status(obj, run_id):
 @click.pass_obj
 def terminate(obj, run_id, authorize=None):
     def _token_instructions(flow_name, prev_user):
-        obj.echo(
-            "There is an existing version of *%s* on Argo Workflows which was "
-            "deployed by the user *%s*." % (flow_name, prev_user)
-        )
-        obj.echo(
-            "To terminate this flow, you need to use the same production token that they used."
-        )
-        obj.echo(
-            "Please reach out to them to get the token. Once you have it, call "
-            "this command:"
-        )
-        obj.echo("    argo-workflows terminate --authorize MY_TOKEN RUN_ID", fg="green")
-        obj.echo(
-            'See "Organizing Results" at docs.metaflow.org for more information '
-            "about production tokens."
-        )
+        pass
 
     workflows = _get_existing_workflow_names(obj)
 
@@ -1315,8 +1196,7 @@ def terminate(obj, run_id, authorize=None):
 )
 @click.pass_obj
 def list_workflow_templates(obj, all=None):
-    for template_name in ArgoWorkflows.list_templates(obj.flow.name, all):
-        obj.echo_always(template_name)
+    pass
 
 
 # Internal CLI command to run a heartbeat daemon in an Argo Workflows Daemon container.
@@ -1334,14 +1214,7 @@ def list_workflow_templates(obj, all=None):
 @click.pass_obj
 def heartbeat(obj, run_id, tags=None):
     # Try to register a run in case the start task has not taken care of it yet.
-    obj.metadata.register_run_id(run_id, tags)
-    # Start run heartbeat
-    obj.metadata.start_run_heartbeat(obj.flow.name, run_id)
-    # Keepalive loop
-    while True:
-        # Do not pollute daemon logs with anything unnecessary,
-        # as they might be extremely long running.
-        sleep(10)
+    pass
 
 
 def validate_run_id(
@@ -1444,5 +1317,4 @@ def remap_status(status):
     """
     Group similar Argo Workflow statuses together in order to have similar output to step functions statuses.
     """
-    STATUS_MAP = {"Error": "Failed"}
-    return STATUS_MAP.get(status, status)
+    pass

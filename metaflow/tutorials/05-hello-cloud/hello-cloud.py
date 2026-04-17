@@ -39,9 +39,7 @@ class HelloCloudFlow(FlowSpec):
         goes wrong, the step will be automatically retried.
 
         """
-        self.message = "Hi from the cloud!"
-        print("Metaflow says: %s" % self.message)
-        self.next(self.end)
+        pass
 
     @step
     def end(self):

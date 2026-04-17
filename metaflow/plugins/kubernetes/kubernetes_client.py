@@ -110,9 +110,7 @@ class KubernetesClient(object):
             results = _request(results.metadata._continue)
 
     def list(self, flow_name, run_id, user):
-        results = self._find_active_pods(flow_name, run_id, user)
-
-        return list(results)
+        pass
 
     def kill_pods(self, flow_name, run_id, user, echo):
         from kubernetes.stream import stream

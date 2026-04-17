@@ -40,7 +40,7 @@ class _GSRootClient(object):
         self._datastore_root = datastore_root
 
     def get_datastore_root(self):
-        return self._datastore_root
+        pass
 
     def get_blob_full_path(self, path):
         """
@@ -68,80 +68,22 @@ class _GSRootClient(object):
     # to be performed by thread or process pool workers.
     def is_file_single(self, path):
         """Drives GSStorage.is_file()"""
-        try:
-            blob = self.get_blob_client(path)
-            result = blob.exists()
-
-            return result
-        except Exception as e:
-            process_gs_exception(e)
+        pass
 
     def list_content_single(self, path):
         """Drives GSStorage.list_content()"""
-
-        def _trim_result(name, prefix):
-            # Remove a prefix from the name, if present
-            if prefix is not None and name[: len(prefix)] == prefix:
-                name = name[len(prefix) + 1 :]
-            return name
-
-        try:
-            path = path.rstrip("/") + "/"
-            bucket_name, blob_prefix = parse_gs_full_path(self._datastore_root)
-            full_path = self.get_blob_full_path(path)
-            blobs = get_gs_storage_client().list_blobs(
-                bucket_name,
-                prefix=full_path,
-                delimiter="/",
-                include_trailing_delimiter=False,
-            )
-            result = []
-            for b in blobs:
-                result.append((_trim_result(b.name, blob_prefix), True))
-            for p in blobs.prefixes:
-                result.append((_trim_result(p, blob_prefix).rstrip("/"), False))
-            return result
-        except Exception as e:
-            process_gs_exception(e)
+        pass
 
     def save_bytes_single(
         self,
         path_tmpfile_metadata_triple,
         overwrite=False,
     ):
-        try:
-            path, tmpfile, metadata = path_tmpfile_metadata_triple
-            blob = self.get_blob_client(path)
-            if not overwrite:
-                if blob.exists():
-                    return
-            if metadata is not None:
-                blob.metadata = {"metaflow-user-attributes": json.dumps(metadata)}
-            from google.cloud.storage.retry import DEFAULT_RETRY
-
-            blob.upload_from_filename(
-                tmpfile, retry=DEFAULT_RETRY, timeout=(14400, 60)
-            )  # generous timeout for massive uploads. Use the same values as for Azure (connection_timeout, read_timeout)
-        except Exception as e:
-            process_gs_exception(e)
+        pass
 
     def load_bytes_single(self, tmpdir, key):
         """Drives GSStorage.load_bytes()"""
-        tmp_filename = os.path.join(tmpdir, str(uuid.uuid4()))
-        blob = self.get_blob_client(key)
-        metaflow_user_attributes = None
-        import google.api_core.exceptions
-
-        try:
-            blob.reload()
-            if blob.metadata and "metaflow-user-attributes" in blob.metadata:
-                metaflow_user_attributes = json.loads(
-                    blob.metadata["metaflow-user-attributes"]
-                )
-            blob.download_to_filename(tmp_filename)
-        except google.api_core.exceptions.NotFound:
-            tmp_filename = None
-        return key, tmp_filename, metaflow_user_attributes
+        pass
 
 
 class GSStorage(DataStoreStorage):
@@ -164,11 +106,7 @@ class GSStorage(DataStoreStorage):
 
         Method calls may run on the main thread, or be submitted to a process or thread pool.
         """
-        if self._root_client is None:
-            self._root_client = _GSRootClient(
-                datastore_root=self.datastore_root,
-            )
-        return self._root_client
+        pass
 
     @classmethod
     def get_datastore_root_from_config(cls, echo, create_on_absent=True):

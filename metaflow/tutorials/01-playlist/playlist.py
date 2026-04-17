@@ -69,21 +69,7 @@ class PlayListFlow(FlowSpec):
         This step chooses a random movie from a different genre.
 
         """
-        from random import choice
-
-        # Find all the movies that are not in the provided genre.
-        movies = [
-            (movie, genres)
-            for movie, genres in zip(
-                self.dataframe["movie_title"], self.dataframe["genres"]
-            )
-            if self.genre.lower() not in genres.lower()
-        ]
-
-        # Choose one randomly.
-        self.bonus = choice(movies)
-
-        self.next(self.join)
+        pass
 
     @step
     def genre_movies(self):
@@ -91,21 +77,7 @@ class PlayListFlow(FlowSpec):
         Filter the movies by genre.
 
         """
-        from random import shuffle
-
-        # Find all the movies titles in the specified genre.
-        self.movies = [
-            movie
-            for movie, genres in zip(
-                self.dataframe["movie_title"], self.dataframe["genres"]
-            )
-            if self.genre.lower() in genres.lower()
-        ]
-
-        # Randomize the title names.
-        shuffle(self.movies)
-
-        self.next(self.join)
+        pass
 
     @step
     def join(self, inputs):

@@ -42,8 +42,7 @@ CardRenderInfo = namedtuple(
 
 
 def open_in_browser(card_path):
-    url = "file://" + os.path.abspath(card_path)
-    webbrowser.open(url)
+    pass
 
 
 def resolve_task_from_pathspec(flow_name, pathspec):
@@ -278,57 +277,7 @@ def list_many_cards(
     as_json=None,
     file=None,
 ):
-    from metaflow import Flow
-
-    flow = Flow(ctx.obj.flow.name)
-    run = flow.latest_run
-    cards_found = 0
-    if not as_json:
-        pass
-        ctx.obj.echo("Listing cards for run %s" % run.pathspec, fg="green")
-    js_list = []
-    for step in run:
-        step_str_printed = False  # variable to control printing stepname once.
-        for task in step:
-            try:
-                available_card_paths, card_datastore, pathspec = resolve_card(
-                    ctx,
-                    "/".join(task.pathspec.split("/")[1:]),
-                    type=type,
-                    hash=hash,
-                    card_id=card_id,
-                    follow_resumed=follow_resumed,
-                    no_echo=True,
-                )
-                if not step_str_printed and not as_json:
-                    ctx.obj.echo("Step : %s" % step.id, fg="green")
-                    step_str_printed = True
-
-                js_resp = list_available_cards(
-                    ctx,
-                    pathspec,
-                    available_card_paths,
-                    card_datastore,
-                    command=None,
-                    show_list_as_json=as_json,
-                    list_many=True,
-                    file=file,
-                )
-                if as_json:
-                    js_list.append(js_resp)
-                cards_found += 1
-            except CardNotPresentException:
-                pass
-    if cards_found == 0:
-        raise CardNotPresentException(
-            run.pathspec, card_hash=hash, card_type=type, card_id=card_id
-        )
-    if as_json:
-        if file:
-            with open(file, "w") as f:
-                json.dump(js_list, f)
-        else:
-            ctx.obj.echo_always(json.dumps(js_list, indent=4), err=False)
+    pass
 
 
 @click.group()
@@ -383,10 +332,7 @@ def card_read_options_and_arguments(func):
         help="Follow the origin-task-id of resumed tasks to seek cards stored for resumed tasks.",
     )
     @wraps(func)
-    def wrapper(*args, **kwargs):
-        return func(*args, **kwargs)
-
-    return wrapper
+    pass
 
 
 def _extract_reload_token(data, task, mf_card):
@@ -864,25 +810,7 @@ def view(
         - <runid>/<stepname>\n
         - <runid>/<stepname>/<taskid>\n
     """
-    card_id = id
-    available_card_paths, card_datastore, pathspec = resolve_card(
-        ctx,
-        pathspec,
-        type=type,
-        hash=hash,
-        card_id=card_id,
-        follow_resumed=follow_resumed,
-    )
-    if len(available_card_paths) == 1:
-        open_in_browser(card_datastore.cache_locally(available_card_paths[0]))
-    else:
-        list_available_cards(
-            ctx,
-            pathspec,
-            available_card_paths,
-            card_datastore,
-            command="view",
-        )
+    pass
 
 
 @card.command()
@@ -960,37 +888,7 @@ def list(
     as_json=False,
     file=None,
 ):
-    card_id = id
-    if pathspec is None:
-        list_many_cards(
-            ctx,
-            type=type,
-            hash=hash,
-            card_id=card_id,
-            follow_resumed=follow_resumed,
-            as_json=as_json,
-            file=file,
-        )
-        return
-
-    available_card_paths, card_datastore, pathspec = resolve_card(
-        ctx,
-        pathspec,
-        type=type,
-        hash=hash,
-        card_id=card_id,
-        follow_resumed=follow_resumed,
-        no_echo=as_json,
-    )
-    list_available_cards(
-        ctx,
-        pathspec,
-        available_card_paths,
-        card_datastore,
-        command=None,
-        show_list_as_json=as_json,
-        file=file,
-    )
+    pass
 
 
 @card.command(help="Run local card viewer server")
@@ -1032,84 +930,15 @@ def list(
 )
 @click.pass_context
 def server(ctx, run_id, port, user_namespace, poll_interval, max_cards):
-    from .card_server import create_card_server, CardServerOptions
-
-    user_namespace = resolve_identity() if user_namespace is None else user_namespace
-    run, follow_new_runs, _status_message = _get_run_object(
-        ctx.obj, run_id, user_namespace
-    )
-    if _status_message is not None:
-        ctx.obj.echo(_status_message, fg="red")
-    options = CardServerOptions(
-        flow_name=ctx.obj.flow.name,
-        run_object=run,
-        only_running=False,
-        follow_resumed=False,
-        flow_datastore=ctx.obj.flow_datastore,
-        max_cards=max_cards,
-        follow_new_runs=follow_new_runs,
-        poll_interval=poll_interval,
-    )
-    create_card_server(options, port, ctx.obj)
+    pass
 
 
 def _get_run_from_cli_set_runid(obj, run_id):
     # This run-id will be set from the command line args.
     # So if we hit a MetaflowNotFound exception / Namespace mismatch then
     # we should raise an exception
-    from metaflow import Run
-
-    flow_name = obj.flow.name
-    if len(run_id.split("/")) > 1:
-        raise CommandException(
-            "run_id should NOT be of the form: `<flowname>/<runid>`. Please provide only run-id"
-        )
-    try:
-        pathspec = "%s/%s" % (flow_name, run_id)
-        # Since we are looking at all namespaces,
-        # we will not
-        namespace(None)
-        return Run(pathspec)
-    except MetaflowNotFound:
-        raise CommandException("No run (%s) found for *%s*." % (run_id, flow_name))
+    pass
 
 
 def _get_run_object(obj, run_id, user_namespace):
-    from metaflow import Flow
-
-    follow_new_runs = True
-    flow_name = obj.flow.name
-
-    if run_id is not None:
-        follow_new_runs = False
-        run = _get_run_from_cli_set_runid(obj, run_id)
-        obj.echo("Using run-id %s" % run.pathspec, fg="blue", bold=False)
-        return run, follow_new_runs, None
-
-    _msg = "Searching for runs in namespace: %s" % user_namespace
-    obj.echo(_msg, fg="blue", bold=False)
-
-    try:
-        namespace(user_namespace)
-        flow = Flow(pathspec=flow_name)
-        run = flow.latest_run
-    except MetaflowNotFound:
-        # When we have no runs found for the Flow, we need to ensure that
-        # if the `follow_new_runs` is set to True; If `follow_new_runs` is set to True then
-        # we don't raise the Exception and instead we return None and let the
-        # background Thread wait on the Retrieving the run object.
-        _status_msg = "No run found for *%s*." % flow_name
-        return None, follow_new_runs, _status_msg
-
-    except MetaflowNamespaceMismatch:
-        _status_msg = (
-            "No run found for *%s* in namespace *%s*. You can switch the namespace using --namespace"
-            % (
-                flow_name,
-                user_namespace,
-            )
-        )
-        return None, follow_new_runs, _status_msg
-
-    obj.echo("Using run-id %s" % run.pathspec, fg="blue", bold=False)
-    return run, follow_new_runs, None
+    pass

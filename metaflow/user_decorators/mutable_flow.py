@@ -61,24 +61,7 @@ class MutableFlow:
             A tuple containing the decorator name, it's fully qualified name,
             a list of positional arguments, and a dictionary of keyword arguments.
         """
-        from metaflow.flowspec import FlowStateItems
-
-        flow_decos = self._flow_cls._flow_state[FlowStateItems.FLOW_DECORATORS]
-        for decos in flow_decos.values():
-            for deco in decos:
-                # 3.7 does not support yield foo, *bar syntax so we
-                # work around
-
-                r = [
-                    deco.name,
-                    "%s.%s"
-                    % (
-                        deco.__class__.__module__,
-                        deco.__class__.__name__,
-                    ),
-                ]
-                r.extend(deco.get_args_kwargs())
-                yield tuple(r)
+        pass
 
     @property
     def configs(self) -> Generator[Tuple[str, ConfigValue], None, None]:
@@ -111,15 +94,7 @@ class MutableFlow:
         Tuple[str, ConfigValue]
             Iterates over the configurations of the flow
         """
-        from metaflow.flowspec import FlowStateItems
-
-        # When configs are parsed, they are loaded in _flow_state[FlowStateItems.CONFIGS]
-        for name, (value, plain_flag) in self._flow_cls._flow_state[
-            FlowStateItems.CONFIGS
-        ].items():
-            r = name, value if plain_flag or value is None else ConfigValue(value)
-            debug.userconf_exec("Mutable flow yielding config: %s" % str(r))
-            yield r
+        pass
 
     @property
     def parameters(
@@ -228,29 +203,7 @@ class MutableFlow:
         bool
             Returns True if the parameter was removed
         """
-        if not self._pre_mutate:
-            raise MetaflowException(
-                "Removing parameter '%s' from %s is only allowed in the `pre_mutate` "
-                "method and not the `mutate` method"
-                % (parameter_name, " from ".join(self._inserted_by))
-            )
-        from metaflow.flowspec import FlowStateItems
-
-        for var, param in self._flow_cls._get_parameters():
-            if param.IS_CONFIG_PARAMETER:
-                continue
-            if param.name == parameter_name:
-                delattr(self._flow_cls, var)
-                debug.userconf_exec(
-                    "Mutable flow removing parameter %s from flow" % var
-                )
-                # Reset so that we don't list it again
-                self._flow_cls._flow_state[FlowStateItems.CACHED_PARAMETERS] = None
-                return True
-        debug.userconf_exec(
-            "Mutable flow failed to remove parameter %s from flow" % parameter_name
-        )
-        return False
+        pass
 
     def add_decorator(
         self,

@@ -56,18 +56,13 @@ class EnvPropagator(TextMapPropagator):
 
     # function for the user to inject trace details or baggage
     def inject_to_carrier(self, context: typing.Optional[Context] = None):
-        env_dict = os.environ.copy()
-        self.inject(carrier=env_dict, context=context, setter=DefaultSetter())
-        return env_dict
+        pass
 
     # function for the user to extract trace context or baggage
     def extract_context(self) -> Context:
-        if self.formatter is None:
-            self.formatter = TraceContextTextMapPropagator()
-
-        return self.extract(carrier=os.environ, getter=DefaultGetter())
+        pass
 
     @property
     def fields(self) -> typing.Set[str]:
         # Returns a set with the fields set in `inject`.
-        return self.formatter.fields
+        pass

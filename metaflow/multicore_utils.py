@@ -166,8 +166,7 @@ def parallel_map(
     """
 
     def wrapper(arg_with_idx):
-        idx, arg = arg_with_idx
-        return idx, func(arg)
+        pass
 
     res = parallel_imap_unordered(
         wrapper, enumerate(iterable), max_parallel=max_parallel, dir=dir

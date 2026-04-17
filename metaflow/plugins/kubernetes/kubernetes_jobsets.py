@@ -19,35 +19,7 @@ class KubernetesJobsetException(MetaflowException):
 # It can be used by both KubernetesJob and KubernetesJobset
 def k8s_retry(deadline_seconds=60, max_backoff=32):
     def decorator(function):
-        from functools import wraps
-
-        @wraps(function)
-        def wrapper(*args, **kwargs):
-            from kubernetes import client
-
-            deadline = time.time() + deadline_seconds
-            retry_number = 0
-
-            while True:
-                try:
-                    result = function(*args, **kwargs)
-                    return result
-                except client.rest.ApiException as e:
-                    if e.status == 500:
-                        current_t = time.time()
-                        backoff_delay = min(
-                            math.pow(2, retry_number) + random.random(), max_backoff
-                        )
-                        if current_t + backoff_delay < deadline:
-                            time.sleep(backoff_delay)
-                            retry_number += 1
-                            continue  # retry again
-                        else:
-                            raise
-                    else:
-                        raise
-
-        return wrapper
+        pass
 
     return decorator
 
@@ -74,59 +46,11 @@ JobsetStatus = namedtuple(
 
 
 def _basic_validation_for_js(jobset):
-    if not jobset.get("status") or not _retrieve_replicated_job_statuses(jobset):
-        return False
-    worker_jobs = [
-        w for w in jobset.get("spec").get("replicatedJobs") if w["name"] == "worker"
-    ]
-    if len(worker_jobs) == 0:
-        raise KubernetesJobsetException("No worker jobs found in the jobset manifest")
-    control_job = [
-        w for w in jobset.get("spec").get("replicatedJobs") if w["name"] == "control"
-    ]
-    if len(control_job) == 0:
-        raise KubernetesJobsetException("No control job found in the jobset manifest")
-    return True
+    pass
 
 
 def _derive_pod_status_and_status_code(control_pod):
-    overall_status = None
-    control_exit_code = None
-    control_pod_failed = False
-    if control_pod:
-        container_status = None
-        pod_status = control_pod.get("status", {}).get("phase")
-        container_statuses = control_pod.get("status", {}).get("containerStatuses")
-        if container_statuses is None:
-            container_status = ": ".join(
-                filter(
-                    None,
-                    [
-                        control_pod.get("status", {}).get("reason"),
-                        control_pod.get("status", {}).get("message"),
-                    ],
-                )
-            )
-        else:
-            for k, v in container_statuses[0].get("state", {}).items():
-                if v is not None:
-                    control_exit_code = v.get("exit_code")
-                    container_status = ": ".join(
-                        filter(
-                            None,
-                            [v.get("reason"), v.get("message")],
-                        )
-                    )
-        if container_status is None:
-            overall_status = "pod status: %s | container status: %s" % (
-                pod_status,
-                container_status,
-            )
-        else:
-            overall_status = "pod status: %s" % pod_status
-        if pod_status == "Failed":
-            control_pod_failed = True
-    return overall_status, control_exit_code, control_pod_failed
+    pass
 
 
 def _retrieve_replicated_job_statuses(jobset):
@@ -134,110 +58,11 @@ def _retrieve_replicated_job_statuses(jobset):
     # in version v0.3.0 where `ReplicatedJobsStatus` became `replicatedJobsStatus`
     # So to handle users having an older version of jobsets, we need to account
     # for both the schemas.
-    if jobset.get("status", {}).get("replicatedJobsStatus", None):
-        return jobset.get("status").get("replicatedJobsStatus")
-    elif jobset.get("status", {}).get("ReplicatedJobsStatus", None):
-        return jobset.get("status").get("ReplicatedJobsStatus")
-    return None
+    pass
 
 
 def _construct_jobset_logical_status(jobset, control_pod=None):
-    if not _basic_validation_for_js(jobset):
-        return JobsetStatus(
-            control_started=False,
-            control_completed=False,
-            workers_are_suspended=False,
-            workers_have_started=False,
-            all_jobs_are_suspended=False,
-            jobset_finished=False,
-            jobset_failed=False,
-            status_unknown=True,
-            jobset_was_terminated=False,
-            control_exit_code=None,
-            control_pod_status=None,
-            worker_pods_failed=False,
-            control_pod_failed=False,
-            some_jobs_are_running=False,
-        )
-
-    js_status = jobset.get("status")
-
-    control_started = False
-    control_completed = False
-    workers_are_suspended = False
-    workers_have_started = False
-    all_jobs_are_suspended = jobset.get("spec", {}).get("suspend", False)
-    jobset_finished = False
-    jobset_failed = False
-    status_unknown = False
-    jobset_was_terminated = False
-    worker_pods_failed = False
-    some_jobs_are_running = False
-
-    total_worker_jobs = [
-        w["replicas"]
-        for w in jobset.get("spec").get("replicatedJobs", [])
-        if w["name"] == "worker"
-    ][0]
-    total_control_jobs = [
-        w["replicas"]
-        for w in jobset.get("spec").get("replicatedJobs", [])
-        if w["name"] == "control"
-    ][0]
-
-    if total_worker_jobs == 0 and total_control_jobs == 0:
-        jobset_was_terminated = True
-
-    replicated_job_statuses = _retrieve_replicated_job_statuses(jobset)
-    for job_status in replicated_job_statuses:
-        if job_status["active"] > 0:
-            some_jobs_are_running = True
-
-        if job_status["name"] == "control":
-            control_started = job_status["active"] > 0 or job_status["succeeded"] > 0
-            control_completed = job_status["succeeded"] > 0
-            if job_status["failed"] > 0:
-                jobset_failed = True
-
-        if job_status["name"] == "worker":
-            workers_have_started = job_status["active"] == total_worker_jobs
-            if "suspended" in job_status:
-                # `replicatedJobStatus` didn't have `suspend` field
-                #  until v0.3.0. So we need to account for that.
-                workers_are_suspended = job_status["suspended"] > 0
-            if job_status["failed"] > 0:
-                worker_pods_failed = True
-                jobset_failed = True
-
-    if js_status.get("conditions"):
-        for condition in js_status["conditions"]:
-            if condition["type"] == "Completed":
-                jobset_finished = True
-            if condition["type"] == "Failed":
-                jobset_failed = True
-
-    (
-        overall_status,
-        control_exit_code,
-        control_pod_failed,
-    ) = _derive_pod_status_and_status_code(control_pod)
-
-    return JobsetStatus(
-        control_started=control_started,
-        control_completed=control_completed,
-        workers_are_suspended=workers_are_suspended,
-        workers_have_started=workers_have_started,
-        all_jobs_are_suspended=all_jobs_are_suspended,
-        jobset_finished=jobset_finished,
-        jobset_failed=jobset_failed,
-        status_unknown=status_unknown,
-        jobset_was_terminated=jobset_was_terminated,
-        control_exit_code=control_exit_code,
-        control_pod_status=overall_status,
-        worker_pods_failed=worker_pods_failed,
-        control_pod_failed=control_pod_failed,
-        some_jobs_are_running=some_jobs_are_running,
-    )
+    pass
 
 
 class RunningJobSet(object):
@@ -254,10 +79,7 @@ class RunningJobSet(object):
         import atexit
 
         def best_effort_kill():
-            try:
-                self.kill()
-            except Exception:
-                pass
+            pass
 
         atexit.register(best_effort_kill)
 
@@ -368,100 +190,48 @@ class RunningJobSet(object):
 
     @property
     def id(self):
-        if self._pod_name:
-            return "pod %s" % self._pod_name
-        if self._pod:
-            self._pod_name = self._pod["metadata"]["name"]
-            return self.id
-        return "jobset %s" % self._name
+        pass
 
     @property
     def is_done(self):
-        def done():
-            return (
-                self._jobset_is_completed
-                or self._jobset_has_failed
-                or self._jobset_was_terminated
-            )
-
-        if not done():
-            # If not done, fetch newer status
-            self._jobset = self._fetch_jobset()
-            self._pod = self._fetch_pod()
-        return done()
+        pass
 
     @property
     def status(self):
-        if self.is_done:
-            return "Jobset is done"
-
-        status = _construct_jobset_logical_status(self._jobset, control_pod=self._pod)
-        if status.status_unknown:
-            return "Jobset status is unknown"
-        if status.control_started:
-            if status.control_pod_status:
-                return "Jobset is running: %s" % status.control_pod_status
-            return "Jobset is running"
-        if status.all_jobs_are_suspended:
-            return "Jobset is waiting to be unsuspended"
-
-        return "Jobset waiting for jobs to start"
+        pass
 
     @property
     def has_succeeded(self):
-        return self.is_done and self._jobset_is_completed
+        pass
 
     @property
     def has_failed(self):
-        return self.is_done and self._jobset_has_failed
+        pass
 
     @property
     def is_running(self):
-        if self.is_done:
-            return False
-        status = _construct_jobset_logical_status(self._jobset, control_pod=self._pod)
-        if status.some_jobs_are_running:
-            return True
-        return False
+        pass
 
     @property
     def _jobset_was_terminated(self):
-        return _construct_jobset_logical_status(
-            self._jobset, control_pod=self._pod
-        ).jobset_was_terminated
+        pass
 
     @property
     def is_waiting(self):
-        return not self.is_done and not self.is_running
+        pass
 
     @property
     def reason(self):
         # return exit code and reason
-        if self.is_done and not self.has_succeeded:
-            self._pod = self._fetch_pod()
-        elif self.has_succeeded:
-            return 0, None
-        status = _construct_jobset_logical_status(self._jobset, control_pod=self._pod)
-        if status.control_pod_failed:
-            return (
-                status.control_exit_code,
-                "control-pod failed [%s]" % status.control_pod_status,
-            )
-        elif status.worker_pods_failed:
-            return None, "Worker pods failed"
-        return None, None
+        pass
 
     @property
     def _jobset_is_completed(self):
-        return _construct_jobset_logical_status(
-            self._jobset, control_pod=self._pod
-        ).jobset_finished
+        pass
 
     @property
     def _jobset_has_failed(self):
-        return _construct_jobset_logical_status(
-            self._jobset, control_pod=self._pod
-        ).jobset_failed
+        pass
 
 
 def _make_domain_name(
@@ -488,8 +258,7 @@ class JobSetSpec(object):
         return self
 
     def step_name(self, step_name):
-        self._kwargs["step_name"] = step_name
-        return self
+        pass
 
     def namespace(self, namespace):
         self._kwargs["namespace"] = namespace
@@ -835,11 +604,11 @@ class KubernetesJobSet(object):
 
     @property
     def jobset_control_addr(self):
-        return self._jobset_control_addr
+        pass
 
     @property
     def worker(self):
-        return self._worker_spec
+        pass
 
     @property
     def control(self):
@@ -976,11 +745,11 @@ class KubernetesArgoJobSet(object):
 
     @property
     def jobset_control_addr(self):
-        return self._jobset_control_addr
+        pass
 
     @property
     def worker(self):
-        return self._worker_spec
+        pass
 
     @property
     def control(self):

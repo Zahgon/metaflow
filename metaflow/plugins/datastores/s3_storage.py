@@ -43,13 +43,7 @@ class S3Storage(DataStoreStorage):
                 return result
 
     def info_file(self, path):
-        with S3(
-            s3root=self.datastore_root,
-            tmproot=ARTIFACT_LOCALROOT,
-            external_client=self.s3_client,
-        ) as s3:
-            s3obj = s3.info(path, return_missing=True)
-            return s3obj.exists, s3obj.metadata
+        pass
 
     def size_file(self, path):
         with S3(

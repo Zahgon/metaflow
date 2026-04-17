@@ -104,11 +104,7 @@ class DeployerImpl(object):
         This is used to ensure that the CLI is in a clean state before
         deploying the flow.
         """
-        return [
-            "metaflow.cli",
-            "metaflow.cli_components.run_cmds",
-            "metaflow.cli_components.init_cmd",
-        ]
+        pass
 
     @property
     def deployer_kwargs(self) -> Dict[str, Any]:

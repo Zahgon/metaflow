@@ -20,47 +20,12 @@ def main():
 @main.command(help="Show all available commands.")
 @click.pass_context
 def help(ctx):
-    print(ctx.parent.get_help())
+    pass
 
 
 @main.command(help="Show flows accessible from the current working tree.")
 def status():
-    from metaflow.client import get_metadata
-
-    res = get_metadata()
-    if res:
-        res = res.split("@")
-    else:
-        raise click.ClickException("Unknown status: cannot find a Metadata provider")
-    if res[0] == "service":
-        echo("Using Metadata provider at: ", nl=False)
-        echo('"%s"\n' % res[1], fg="cyan")
-        echo("To list available flows, type:\n")
-        echo("1. python")
-        echo("2. from metaflow import Metaflow")
-        echo("3. list(Metaflow())")
-        return
-
-    from metaflow.client import namespace, metadata, Metaflow
-
-    # Get the local data store path
-    path = LocalStorage.get_datastore_root_from_config(echo, create_on_absent=False)
-    # Throw an exception
-    if path is None:
-        raise click.ClickException(
-            "Could not find "
-            + click.style('"%s"' % DATASTORE_LOCAL_DIR, fg="red")
-            + " in the current working tree."
-        )
-
-    stripped_path = os.path.dirname(path)
-    namespace(None)
-    metadata("local@%s" % stripped_path)
-    echo("Working tree found at: ", nl=False)
-    echo('"%s"\n' % stripped_path, fg="cyan")
-    echo("Available flows:", fg="cyan", bold=True)
-    for flow in Metaflow():
-        echo("* %s" % flow, fg="cyan")
+    pass
 
 
 CMDS_DESC = [

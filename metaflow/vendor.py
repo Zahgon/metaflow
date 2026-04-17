@@ -31,15 +31,7 @@ def delete_all(*paths, whitelist=frozenset()):
 
 def iter_subtree(path):
     """Recursively yield all files in a subtree, depth-first"""
-    if not path.is_dir():
-        if path.is_file():
-            yield path
-        return
-    for item in path.iterdir():
-        if item.is_dir():
-            yield from iter_subtree(item)
-        elif item.is_file():
-            yield item
+    pass
 
 
 def patch_vendor_imports(file, replacements):

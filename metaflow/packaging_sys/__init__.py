@@ -89,9 +89,7 @@ class MetaflowCodeContent:
         Optional[Dict[str, Any]]
             The content of the CONFIG file -- None if there is no such file.
         """
-        mfcontent_info = cls._extract_mfcontent_info()
-        handling_cls = cls._get_mfcontent_class(mfcontent_info)
-        return handling_cls.get_config_impl(mfcontent_info)
+        pass
 
     @classmethod
     def get_filename(cls, filename: str, content_type: ContentType) -> Optional[str]:
@@ -113,9 +111,7 @@ class MetaflowCodeContent:
         str
             The path to the file on the local filesystem or None if not found.
         """
-        mfcontent_info = cls._extract_mfcontent_info()
-        handling_cls = cls._get_mfcontent_class(mfcontent_info)
-        return handling_cls.get_filename_impl(mfcontent_info, filename, content_type)
+        pass
 
     @classmethod
     def get_env_vars_for_packaged_metaflow(cls, dest_dir: str) -> Dict[str, str]:
@@ -174,11 +170,7 @@ class MetaflowCodeContent:
         Optional[Dict[str, Any]]
             The content of the CONFIG file -- None if there is no such file.
         """
-        mfcontent_info = cls._extract_archive_mfcontent_info(archive, packaging_backend)
-        handling_cls = cls._get_mfcontent_class(mfcontent_info)
-        return handling_cls.get_archive_config_impl(
-            mfcontent_info, archive, packaging_backend
-        )
+        pass
 
     @classmethod
     def get_archive_filename(
@@ -209,11 +201,7 @@ class MetaflowCodeContent:
         str
             The filename of the archive or None if not found.
         """
-        mfcontent_info = cls._extract_archive_mfcontent_info(archive, packaging_backend)
-        handling_cls = cls._get_mfcontent_class(mfcontent_info)
-        return handling_cls.get_archive_filename_impl(
-            mfcontent_info, archive, filename, content_type, packaging_backend
-        )
+        pass
 
     @classmethod
     def get_archive_content_members(
@@ -547,8 +535,7 @@ class MetaflowCodeContent:
         """
         Get the version of MetaflowCodeContent for this package.
         """
-        # _version_id is set in __init_subclass__ when the subclass is created
-        return self._version_id
+        pass
 
 
 class MetaflowCodeContentV0(MetaflowCodeContent, version_id=0):
@@ -566,11 +553,7 @@ class MetaflowCodeContentV0(MetaflowCodeContent, version_id=0):
     def get_config_impl(
         cls, mfcontent_info: Optional[Dict[str, Any]]
     ) -> Optional[Dict[str, Any]]:
-        path_to_file = os.path.join(get_metaflow_root(), "CONFIG")
-        if os.path.isfile(path_to_file):
-            with open(path_to_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-        return None
+        pass
 
     @classmethod
     def get_filename_impl(
@@ -582,10 +565,7 @@ class MetaflowCodeContentV0(MetaflowCodeContent, version_id=0):
         """
         For V0, the filename is simply the filename passed in.
         """
-        path_to_file = os.path.join(get_metaflow_root(), filename)
-        if os.path.isfile(path_to_file):
-            return path_to_file
-        return None
+        pass
 
     @classmethod
     def get_distribution_finder_impl(
@@ -612,10 +592,7 @@ class MetaflowCodeContentV0(MetaflowCodeContent, version_id=0):
         archive: Any,
         packaging_backend: Type[PackagingBackend] = TarPackagingBackend,
     ) -> Optional[Dict[str, Any]]:
-        info_content = packaging_backend.cls_get_member(archive, "CONFIG")
-        if info_content:
-            return json.loads(info_content)
-        return None
+        pass
 
     @classmethod
     def get_archive_filename_impl(
@@ -626,10 +603,7 @@ class MetaflowCodeContentV0(MetaflowCodeContent, version_id=0):
         content_type: ContentType,
         packaging_backend: Type[PackagingBackend] = TarPackagingBackend,
     ) -> str:
-        if packaging_backend.cls_has_member(archive, filename):
-            # The file is present in the archive
-            return filename
-        return None
+        pass
 
     @classmethod
     def get_archive_content_members_impl(
@@ -721,9 +695,7 @@ class MetaflowCodeContentV1Base(MetaflowCodeContent, version_id=1):
     def _get_codefile_path(
         cls, mfcontent_info: Optional[Dict[str, Any]], filename: str, in_archive: bool
     ) -> str:
-        if in_archive:
-            return os.path.join(cls._code_dir, filename)
-        return os.path.join(get_metaflow_root(), filename)
+        pass
 
     @classmethod
     def get_info_impl(
@@ -741,13 +713,7 @@ class MetaflowCodeContentV1Base(MetaflowCodeContent, version_id=1):
     def get_config_impl(
         cls, mfcontent_info: Optional[Dict[str, Any]]
     ) -> Optional[Dict[str, Any]]:
-        path_to_file = cls._get_otherfile_path(
-            mfcontent_info, cls._config_file, in_archive=False
-        )
-        if os.path.isfile(path_to_file):
-            with open(path_to_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-        return None
+        pass
 
     @classmethod
     def get_filename_impl(
@@ -756,21 +722,7 @@ class MetaflowCodeContentV1Base(MetaflowCodeContent, version_id=1):
         filename: str,
         content_type: ContentType,
     ) -> Optional[str]:
-        if content_type == ContentType.CODE_CONTENT:
-            path_to_file = cls._get_codefile_path(
-                mfcontent_info, filename, in_archive=False
-            )
-        elif content_type in (ContentType.OTHER_CONTENT, ContentType.MODULE_CONTENT):
-            path_to_file = cls._get_otherfile_path(
-                mfcontent_info, filename, in_archive=False
-            )
-        else:
-            raise ValueError(
-                f"Invalid content type {content_type} for filename {filename}"
-            )
-        if os.path.isfile(path_to_file):
-            return path_to_file
-        return None
+        pass
 
     @classmethod
     def get_distribution_finder_impl(
@@ -806,13 +758,7 @@ class MetaflowCodeContentV1Base(MetaflowCodeContent, version_id=1):
         archive: Any,
         packaging_backend: Type[PackagingBackend] = TarPackagingBackend,
     ) -> Optional[Dict[str, Any]]:
-        config_file = packaging_backend.cls_get_member(
-            archive,
-            cls._get_otherfile_path(mfcontent_info, cls._config_file, in_archive=True),
-        )
-        if config_file:
-            return json.loads(config_file)
-        return None
+        pass
 
     @classmethod
     def get_archive_filename_impl(
@@ -823,22 +769,7 @@ class MetaflowCodeContentV1Base(MetaflowCodeContent, version_id=1):
         content_type: ContentType,
         packaging_backend: Type[PackagingBackend] = TarPackagingBackend,
     ) -> str:
-        if content_type == ContentType.CODE_CONTENT:
-            path_to_file = cls._get_codefile_path(
-                mfcontent_info, filename, in_archive=False
-            )
-        elif content_type in (ContentType.OTHER_CONTENT, ContentType.MODULE_CONTENT):
-            path_to_file = cls._get_otherfile_path(
-                mfcontent_info, filename, in_archive=False
-            )
-        else:
-            raise ValueError(
-                f"Invalid content type {content_type} for filename {filename}"
-            )
-        if packaging_backend.cls_has_member(archive, path_to_file):
-            # The file is present in the archive
-            return path_to_file
-        return None
+        pass
 
     @classmethod
     def get_archive_content_members_impl(

@@ -84,8 +84,7 @@ def cli():
 @click.pass_context
 def logs(ctx):
     # the logger is configured in cli.py
-    global echo
-    echo = ctx.obj.echo
+    pass
 
 
 @logs.command(
@@ -272,88 +271,4 @@ def scrub(
     latest=None,
     include_not_done=None,
 ):
-    types = set()
-    if stdout:
-        types.add("stdout")
-        both = False
-    if stderr:
-        types.add("stderr")
-        both = False
-    if both:
-        types.update(("stdout", "stderr"))
-
-    streams = list(sorted(types, reverse=True))
-
-    # Pathspec can either be run_id/step_name or run_id/step_name/task_id.
-    parts = input_path.split("/")
-    if len(parts) == 2:
-        run_id, step_name = parts
-        task_id = None
-    elif len(parts) == 3:
-        run_id, step_name, task_id = parts
-    else:
-        raise CommandException(
-            "input_path should either be run_id/step_name "
-            "or run_id/step_name/task_id"
-        )
-
-    if task_id:
-        if latest:
-            ds_list = obj.flow_datastore.get_task_datastores(
-                pathspecs=[input_path],
-                attempt=attempt,
-                mode="d",
-                allow_not_done=include_not_done,
-            )
-        else:
-            ds_list = obj.flow_datastore.get_task_datastores(
-                pathspecs=[input_path],
-                attempt=attempt,
-                mode="d",
-                allow_not_done=include_not_done,
-                include_prior=True,
-            )
-    else:
-        if latest:
-            ds_list = obj.flow_datastore.get_task_datastores(
-                run_id=run_id,
-                steps=[step_name],
-                attempt=attempt,
-                mode="d",
-                allow_not_done=include_not_done,
-            )
-        else:
-            ds_list = obj.flow_datastore.get_task_datastores(
-                run_id=run_id,
-                steps=[step_name],
-                attempt=attempt,
-                mode="d",
-                allow_not_done=include_not_done,
-                include_prior=True,
-            )
-
-    if ds_list:
-        for ds in ds_list:
-            failures = []
-            for stream in streams:
-                try:
-                    ds.scrub_logs(LOG_SOURCES, stream)
-                except Exception:
-                    failures.append(stream)
-            if failures:
-                obj.echo_always(
-                    "Failed to scrub %s - attempt %s : *%s*"
-                    % (ds.pathspec, ds.attempt, ",".join(failures))
-                )
-            else:
-                echo(
-                    "Logs have been scrubbed for %s - attempt %s"
-                    % (ds.pathspec, ds.attempt)
-                )
-
-    else:
-        raise CommandException(
-            "No Tasks found at the given path -- "
-            "either none exist or they have not finished yet.\n"
-            "If you know the task has finished, you can supply --include-not-done to force scrub it."
-        )
+    pass

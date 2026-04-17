@@ -39,8 +39,7 @@ def check_gs_deps(func):
     """
 
     def _inner_func(*args, **kwargs):
-        _check_and_init_gs_deps()
-        return func(*args, **kwargs)
+        pass
 
     return _inner_func
 

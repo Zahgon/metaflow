@@ -28,13 +28,7 @@ _warnings_enabled = {
 
 # Get or set global warnings' state
 def warnings(settings=None):
-    if settings is None:
-        return _warnings_enabled
-
-    if type(settings) is dict:
-        for key in settings:
-            if key in _warnings_enabled:
-                _warnings_enabled[key] = settings[key]
+    pass
 
 # Warn when load() is called without Loader=...
 class YAMLLoadWarning(RuntimeWarning):
@@ -59,12 +53,7 @@ def scan(stream, Loader=Loader):
     """
     Scan a YAML stream and produce scanning tokens.
     """
-    loader = Loader(stream)
-    try:
-        while loader.check_token():
-            yield loader.get_token()
-    finally:
-        loader.dispose()
+    pass
 
 def parse(stream, Loader=Loader):
     """
@@ -82,23 +71,14 @@ def compose(stream, Loader=Loader):
     Parse the first YAML document in a stream
     and produce the corresponding representation tree.
     """
-    loader = Loader(stream)
-    try:
-        return loader.get_single_node()
-    finally:
-        loader.dispose()
+    pass
 
 def compose_all(stream, Loader=Loader):
     """
     Parse all YAML documents in a stream
     and produce corresponding representation trees.
     """
-    loader = Loader(stream)
-    try:
-        while loader.check_node():
-            yield loader.get_node()
-    finally:
-        loader.dispose()
+    pass
 
 def load(stream, Loader=None):
     """
@@ -120,16 +100,7 @@ def load_all(stream, Loader=None):
     Parse all YAML documents in a stream
     and produce corresponding Python objects.
     """
-    if Loader is None:
-        load_warning('load_all')
-        Loader = FullLoader
-
-    loader = Loader(stream)
-    try:
-        while loader.check_data():
-            yield loader.get_data()
-    finally:
-        loader.dispose()
+    pass
 
 def full_load(stream):
     """
@@ -139,7 +110,7 @@ def full_load(stream):
     Resolve all tags except those known to be
     unsafe on untrusted input.
     """
-    return load(stream, FullLoader)
+    pass
 
 def full_load_all(stream):
     """
@@ -149,7 +120,7 @@ def full_load_all(stream):
     Resolve all tags except those known to be
     unsafe on untrusted input.
     """
-    return load_all(stream, FullLoader)
+    pass
 
 def safe_load(stream):
     """
@@ -159,7 +130,7 @@ def safe_load(stream):
     Resolve only basic YAML tags. This is known
     to be safe for untrusted input.
     """
-    return load(stream, SafeLoader)
+    pass
 
 def safe_load_all(stream):
     """
@@ -169,7 +140,7 @@ def safe_load_all(stream):
     Resolve only basic YAML tags. This is known
     to be safe for untrusted input.
     """
-    return load_all(stream, SafeLoader)
+    pass
 
 def unsafe_load(stream):
     """
@@ -179,7 +150,7 @@ def unsafe_load(stream):
     Resolve all tags, even those known to be
     unsafe on untrusted input.
     """
-    return load(stream, UnsafeLoader)
+    pass
 
 def unsafe_load_all(stream):
     """
@@ -189,7 +160,7 @@ def unsafe_load_all(stream):
     Resolve all tags, even those known to be
     unsafe on untrusted input.
     """
-    return load_all(stream, UnsafeLoader)
+    pass
 
 def emit(events, stream=None, Dumper=Dumper,
         canonical=None, indent=None, width=None,
@@ -295,7 +266,7 @@ def safe_dump_all(documents, stream=None, **kwds):
     Produce only basic YAML tags.
     If stream is None, return the produced string instead.
     """
-    return dump_all(documents, stream, Dumper=SafeDumper, **kwds)
+    pass
 
 def safe_dump(data, stream=None, **kwds):
     """
@@ -303,7 +274,7 @@ def safe_dump(data, stream=None, **kwds):
     Produce only basic YAML tags.
     If stream is None, return the produced string instead.
     """
-    return dump_all([data], stream, Dumper=SafeDumper, **kwds)
+    pass
 
 def add_implicit_resolver(tag, regexp, first=None,
         Loader=None, Dumper=Dumper):
@@ -328,13 +299,7 @@ def add_path_resolver(tag, path, kind=None, Loader=None, Dumper=Dumper):
     to a node in the representation tree.
     Keys can be string values, integers, or None.
     """
-    if Loader is None:
-        loader.Loader.add_path_resolver(tag, path, kind)
-        loader.FullLoader.add_path_resolver(tag, path, kind)
-        loader.UnsafeLoader.add_path_resolver(tag, path, kind)
-    else:
-        Loader.add_path_resolver(tag, path, kind)
-    Dumper.add_path_resolver(tag, path, kind)
+    pass
 
 def add_constructor(tag, constructor, Loader=None):
     """
@@ -415,13 +380,12 @@ class YAMLObject(metaclass=YAMLObjectMetaclass):
         """
         Convert a representation node to a Python object.
         """
-        return loader.construct_yaml_object(node, cls)
+        pass
 
     @classmethod
     def to_yaml(cls, dumper, data):
         """
         Convert a Python object to a representation node.
         """
-        return dumper.represent_yaml_object(cls.yaml_tag, data, cls,
-                flow_style=cls.yaml_flow_style)
+        pass
 

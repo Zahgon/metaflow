@@ -189,38 +189,20 @@ def show(obj):
 @cli.command(help="Show all available commands.")
 @click.pass_context
 def help(ctx):
-    print(ctx.parent.get_help())
+    pass
 
 
 @cli.command(help="Output internal state of the flow graph.")
 @click.option("--json", is_flag=True, help="Output the flow graph in JSON format.")
 @click.pass_obj
 def output_raw(obj, json):
-    if json:
-        import json as _json
-
-        _msg = "Internal representation of the flow in JSON format:"
-        _graph_dict, _graph_struct = obj.graph.output_steps()
-        _graph = _json.dumps(
-            dict(graph=_graph_dict, graph_structure=_graph_struct), indent=4
-        )
-    else:
-        _graph = str(obj.graph)
-        _msg = "Internal representation of the flow:"
-    echo_always(_msg, fg="magenta", bold=False)
-    echo_always(_graph, err=False)
+    pass
 
 
 @cli.command(help="Visualize the flow with Graphviz.")
 @click.pass_obj
 def output_dot(obj):
-    echo_always("Visualizing the flow as a GraphViz graph", fg="magenta", bold=False)
-    echo_always(
-        "Try piping the output to 'dot -Tpng -o graph.png' to produce "
-        "an actual image.",
-        indent=True,
-    )
-    echo_always(obj.graph.output_dot(), err=False)
+    pass
 
 
 @cli.command(help="Print the Metaflow version")

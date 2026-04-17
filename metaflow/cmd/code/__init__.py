@@ -112,16 +112,7 @@ def run_op(
 def run_op_diff_runs(
     source_run_pathspec: str, target_run_pathspec: str, **op_args: Mapping[str, Any]
 ) -> Optional[List[str]]:
-    source_tmp = None
-    target_tmp = None
-    try:
-        source_tmp = extract_code_package(source_run_pathspec)
-        target_tmp = extract_code_package(target_run_pathspec)
-        return perform_diff(source_tmp.name, target_tmp.name, **op_args)
-    finally:
-        for d in [source_tmp, target_tmp]:
-            if d and os.path.exists(d.name):
-                shutil.rmtree(d.name)
+    pass
 
 
 def op_diff(tmpdir: str, **kwargs: Mapping[str, Any]) -> Optional[List[str]]:
@@ -170,7 +161,7 @@ def diff(run_pathspec: str, **kwargs: Mapping[str, Any]) -> None:
     """
     Do a 'git diff' of the current directory and a Metaflow run.
     """
-    _ = run_op(run_pathspec, op_diff, **kwargs)
+    pass
 
 
 @code.command()
@@ -182,7 +173,7 @@ def diff_runs(
     """
     Do a 'git diff' between two Metaflow runs.
     """
-    _ = run_op_diff_runs(source_run_pathspec, target_run_pathspec, **kwargs)
+    pass
 
 
 @code.command()
@@ -196,10 +187,7 @@ def pull(
     """
     Pull the code of a Metaflow run.
     """
-    if dir is None:
-        dir = run_pathspec.lower().replace("/", "_") + "_code"
-    op_args: Mapping[str, Any] = {**kwargs, "dst": dir}
-    run_op(run_pathspec, op_pull, **op_args)
+    pass
 
 
 @code.command()

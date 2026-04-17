@@ -69,7 +69,7 @@ class CondaStepDecorator(StepDecorator):
             self._attributes_with_user_values.add("packages")
 
     def is_attribute_user_defined(self, name):
-        return name in self._attributes_with_user_values
+        pass
 
     def step_init(self, flow, graph, step, decos, environment, flow_datastore, logger):
         # The init_environment hook for Environment creates the relevant virtual
@@ -326,7 +326,7 @@ class CondaFlowDecorator(FlowDecorator):
             self.attributes["python"] = str(self.attributes["python"])
 
     def is_attribute_user_defined(self, name):
-        return name in self._attributes_with_user_values
+        pass
 
     def flow_init(
         self, flow, graph, environment, flow_datastore, metadata, logger, echo, options

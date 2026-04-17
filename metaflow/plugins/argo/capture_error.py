@@ -34,9 +34,7 @@ def group_failures_by_template(failures):
 
 
 def sort_by_finished_at(items):
-    return sorted(
-        items, key=lambda x: datetime.strptime(x["finishedAt"], "%Y-%m-%dT%H:%M:%SZ")
-    )
+    pass
 
 
 def find_earliest_last_finished_group(groups):

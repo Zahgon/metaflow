@@ -537,7 +537,7 @@ class AirflowTask(object):
 
     @property
     def is_mapper_node(self):
-        return self._is_mapper_node
+        pass
 
     def set_operator_args(self, **kwargs):
         self._operator_args = kwargs
@@ -653,8 +653,7 @@ class Workflow(object):
 
     @classmethod
     def from_json(cls, json_string):
-        data = json.loads(json_string)
-        return cls.from_dict(data)
+        pass
 
     def _construct_params(self):
         from airflow.models.param import Param

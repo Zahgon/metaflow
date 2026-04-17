@@ -42,8 +42,7 @@ class _Template(JsonSerializable):
         return self
 
     def script(self, script):
-        self.payload["script"] = script.to_json()
-        return self
+        pass
 
     def container(self, container):
         self.payload["container"] = container

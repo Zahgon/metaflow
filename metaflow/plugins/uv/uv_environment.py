@@ -29,26 +29,7 @@ class UVEnvironment(MetaflowEnvironment):
     def add_to_package(self):
         # NOTE: We treat uv.lock and pyproject.toml as regular project assets and ship these along user code as part of the code package
         # These are the minimal required files to reproduce the UV environment on the remote platform.
-        def _find(filename):
-            current_dir = os.getcwd()
-            while True:
-                file_path = os.path.join(current_dir, filename)
-                if os.path.isfile(file_path):
-                    return file_path
-                parent_dir = os.path.dirname(current_dir)
-                if parent_dir == current_dir:  # Reached root
-                    raise UVException(
-                        f"Could not find {filename} in current directory or any parent directory"
-                    )
-                current_dir = parent_dir
-
-        pyproject_path = _find("pyproject.toml")
-        uv_lock_path = _find("uv.lock")
-        files = [
-            (uv_lock_path, "uv.lock", ContentType.OTHER_CONTENT),
-            (pyproject_path, "pyproject.toml", ContentType.OTHER_CONTENT),
-        ]
-        return files
+        pass
 
     def pylint_config(self):
         config = super().pylint_config()

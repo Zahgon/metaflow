@@ -237,9 +237,7 @@ class Decorator(object):
 
     @property
     def system_ctx(self):
-        from .system_context import system_context
-
-        return system_context
+        pass
 
 
 class FlowDecorator(Decorator):
@@ -419,7 +417,7 @@ class StepDecorator(Decorator):
               - content: path to the file to include
               - arcname: path relative to the config directory in the package
         """
-        return []
+        pass
 
     def step_task_retry_count(self):
         """
@@ -616,21 +614,11 @@ _all_flow_decos = None
 
 
 def get_all_step_decos():
-    global _all_step_decos
-    if _all_step_decos is None:
-        from .plugins import STEP_DECORATORS
-
-        _all_step_decos = {decotype.name: decotype for decotype in STEP_DECORATORS}
-    return _all_step_decos
+    pass
 
 
 def get_all_flow_decos():
-    global _all_flow_decos
-    if _all_flow_decos is None:
-        from .plugins import FLOW_DECORATORS
-
-        _all_flow_decos = {decotype.name: decotype for decotype in FLOW_DECORATORS}
-    return _all_flow_decos
+    pass
 
 
 def extract_step_decorator_from_decospec(decospec: str):

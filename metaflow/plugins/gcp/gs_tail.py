@@ -44,35 +44,10 @@ class GSTail(object):
                     break
 
     def _make_range_request(self):
-        try:
-            # Yes we read to the end... memory blow up is possible. We can improve by specifying length param
-            # NOTE: We must re-instantiate the whole client here due to a behavior with the GS library,
-            # otherwise download_as_bytes will simply return the same content for consecutive requests with the same attributes,
-            # even if the blob has grown in size.
-            blob_client = self.bucket.blob(self.blob_name)
-            return blob_client.download_as_bytes(start=self._pos)
-        except NotFound:
-            return None
-        except ClientError as e:
-            # be silent on range errors - it means log did not advance
-            if e.code != 416:
-                print("Failed to tail log from step (status code = %d)" % (e.code,))
-            return None
-        except Exception as e:
-            print("Failed to tail log from step (%s)" % type(e))
-            return None
+        pass
 
     def _fill_buf(self):
-        data = self._make_range_request()
-        if data is None:
-            return None
-        if data:
-            buf = BytesIO(self._tail + data)
-            self._pos += len(data)
-            self._tail = b""
-            return buf
-        else:
-            return None
+        pass
 
 
 if __name__ == "__main__":

@@ -21,25 +21,11 @@ class SystemMonitor(object):
         self._monitor = monitor
 
     def _init_system_monitor_outside_flow(self):
-        from .system_utils import DummyFlow
-        from .system_utils import init_environment_outside_flow
-        from metaflow.plugins import MONITOR_SIDECARS
-        from metaflow.metaflow_config import DEFAULT_MONITOR
-
-        self._flow_name = "not_a_real_flow"
-        _flow = DummyFlow(self._flow_name)
-        _environment = init_environment_outside_flow(_flow)
-        _monitor = MONITOR_SIDECARS[DEFAULT_MONITOR](_flow, _environment)
-        return _monitor
+        pass
 
     @property
     def monitor(self) -> Optional["metaflow.monitor.NullMonitor"]:
-        if self._monitor is None:
-            # This happens if the monitor is being accessed outside of a flow
-            self._debug("Started monitor outside of a flow")
-            self._monitor = self._init_system_monitor_outside_flow()
-            self._monitor.start()
-        return self._monitor
+        pass
 
     @staticmethod
     def _debug(msg: str):
@@ -105,4 +91,4 @@ class SystemMonitor(object):
             The gauge to log.
 
         """
-        self.monitor.gauge(gauge)
+        pass

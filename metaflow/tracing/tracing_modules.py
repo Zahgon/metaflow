@@ -74,30 +74,7 @@ def post_fork():
 def cli(name: str):
     def cli_wrap(func):
         @wraps(func)
-        def wrapper_func(*args, **kwargs):
-            global tracer_provider
-            init_tracing()
-
-            if tracer_provider is None:
-                return func(*args, **kwargs)
-
-            token = context.attach(extract(os.environ))
-            try:
-                tracer = trace_api.get_tracer_provider().get_tracer(__name__)
-                with tracer.start_as_current_span(
-                    name, kind=trace_api.SpanKind.SERVER
-                ) as span:
-                    span.set_attribute("cmd", " ".join(sys.argv))
-                    span.set_attribute("pid", str(os.getpid()))
-                    return func(*args, **kwargs)
-            finally:
-                context.detach(token)
-                try:
-                    tracer_provider.force_flush()
-                except Exception as e:  # pylint: disable=broad-except
-                    print("TracerProvider failed to flush traces", e, file=sys.stderr)
-
-        return wrapper_func
+        pass
 
     return cli_wrap
 

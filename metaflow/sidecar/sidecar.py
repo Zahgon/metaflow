@@ -21,10 +21,10 @@ class Sidecar(object):
             self.sidecar_process = SidecarSubProcess(self._sidecar_type)
 
     def enable_threadsafe_send(self):
-        self._threadsafe_send_enabled = True
+        pass
 
     def disable_threadsafe_send(self):
-        self._threadsafe_send_enabled = False
+        pass
 
     def send(self, msg):
         if self.is_active:
@@ -38,4 +38,4 @@ class Sidecar(object):
 
     @property
     def is_active(self):
-        return self.sidecar_process is not None
+        pass

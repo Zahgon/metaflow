@@ -138,22 +138,22 @@ class SystemContext:
     @property
     def phase(self) -> "ExecutionPhase":
         """The current :class:`ExecutionPhase`."""
-        return self._phase
+        pass
 
     @property
     def is_launch(self) -> bool:
         """True if executing in the initial CLI / orchestrator process."""
-        return self._phase == ExecutionPhase.LAUNCH
+        pass
 
     @property
     def is_trampoline(self) -> bool:
         """True if executing in a per-task subprocess that delegates remotely."""
-        return self._phase == ExecutionPhase.TRAMPOLINE
+        pass
 
     @property
     def is_task(self) -> bool:
         """True if executing in the process where user code runs."""
-        return self._phase == ExecutionPhase.TASK
+        pass
 
     # ------------------------------------------------------------------
     # Read-only properties
@@ -162,12 +162,12 @@ class SystemContext:
     @property
     def flow(self) -> Optional[Any]:
         """The FlowSpec instance (available after ``flow_init``)."""
-        return self._flow
+        pass
 
     @property
     def graph(self) -> Optional[Any]:
         """The FlowGraph (available after ``flow_init``)."""
-        return self._graph
+        pass
 
     @property
     def environment(self) -> Optional[Any]:
@@ -177,7 +177,7 @@ class SystemContext:
     @property
     def flow_datastore(self) -> Optional[Any]:
         """The FlowDataStore instance."""
-        return self._flow_datastore
+        pass
 
     @property
     def logger(self) -> Optional[Callable[..., Any]]:
@@ -192,17 +192,17 @@ class SystemContext:
     @property
     def input_paths(self) -> Optional[List[str]]:
         """List of input pathspec strings (available after ``runtime_task_created``)."""
-        return self._input_paths
+        pass
 
     @property
     def package(self) -> Optional[Any]:
         """The code package (available after ``runtime_init``, LAUNCH only)."""
-        return self._package
+        pass
 
     @property
     def run_id(self) -> Optional[str]:
         """The run ID (available after ``runtime_init`` or ``task_pre_step``)."""
-        return self._run_id
+        pass
 
     @property
     def task_id(self) -> Optional[str]:
@@ -212,27 +212,27 @@ class SystemContext:
     @property
     def task_datastore(self) -> Optional[Any]:
         """The task's output datastore (available during task hooks)."""
-        return self._task_datastore
+        pass
 
     @property
     def retry_count(self) -> Optional[int]:
         """Current retry attempt number (available during task hooks)."""
-        return self._retry_count
+        pass
 
     @property
     def max_user_code_retries(self) -> Optional[int]:
         """Maximum user code retries configured (available during task hooks)."""
-        return self._max_user_code_retries
+        pass
 
     @property
     def ubf_context(self) -> Optional[Any]:
         """Unbounded foreach context (available during task hooks)."""
-        return self._ubf_context
+        pass
 
     @property
     def is_cloned(self) -> Optional[bool]:
         """Whether the task is resumed from a prior run (available after ``runtime_task_created``)."""
-        return self._is_cloned
+        pass
 
     @property
     def inputs(self) -> Optional[List[Any]]:
@@ -242,7 +242,7 @@ class SystemContext:
     @property
     def split_index(self) -> Optional[int]:
         """Foreach split index (available during task hooks)."""
-        return self._split_index
+        pass
 
     # ------------------------------------------------------------------
     # Step decorator registration
@@ -254,7 +254,7 @@ class SystemContext:
 
     def get_step_decorators(self, step_name: str) -> List[Any]:
         """Return the decorator instances for a step."""
-        return list(self._step_decorators.get(step_name, []))
+        pass
 
     # ------------------------------------------------------------------
     # Inter-decorator shared state
@@ -306,8 +306,7 @@ class SystemContext:
         -------
         any
         """
-        step = step_name
-        return self._shared.get(step, {}).get(namespace, {}).get(key, default)
+        pass
 
     def has_published(
         self, step_name: str, namespace: str, key: Optional[str] = None
@@ -327,11 +326,7 @@ class SystemContext:
         -------
         bool
         """
-        step = step_name
-        step_shared = self._shared.get(step, {})
-        if key is None:
-            return namespace in step_shared
-        return key in step_shared.get(namespace, {})
+        pass
 
     def get_all_published(self, step_name: str, namespace: str) -> Dict[str, Any]:
         """
@@ -347,8 +342,7 @@ class SystemContext:
         -------
         dict
         """
-        step = step_name
-        return dict(self._shared.get(step, {}).get(namespace, {}))
+        pass
 
     # ------------------------------------------------------------------
     # Progressive update (called by the runtime, not by decorators)

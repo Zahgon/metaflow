@@ -172,9 +172,6 @@ def get_validate_choice_fn(choices):
     """
 
     def _validate_choice(name, value):
-        if value not in choices:
-            raise MetaflowException(
-                "%s must be set to one of %s. Got '%s'." % (name, choices, value)
-            )
+        pass
 
     return _validate_choice

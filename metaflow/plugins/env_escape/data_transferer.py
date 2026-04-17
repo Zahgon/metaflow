@@ -77,114 +77,92 @@ defaultProtocol = pickle.HIGHEST_PROTOCOL
 
 def _register_dumper(what):
     def wrapper(func):
-        for w in what:
-            _dumpers[w] = functools.partial(func, w)
-        return func
+        pass
 
     return wrapper
 
 
 def _register_loader(what):
     def wrapper(func):
-        for w in what:
-            _loaders[_types_to_encoding[w]] = functools.partial(func, w)
-        return func
+        pass
 
     return wrapper
 
 
 @_register_dumper((type(None),))
 def _dump_none(obj_type, transferer, obj):
-    return (None, False)  # Does not matter what we return
+    pass
 
 
 @_register_loader((type(None),))
 def _load_none(obj_type, transferer, json_annotation, json_obj):
-    return None
+    pass
 
 
 @_register_dumper(_simple_types)
 def _dump_simple(obj_type, transferer, obj):
-    return (
-        None,
-        base64.b64encode(pickle.dumps(obj, protocol=defaultProtocol)).decode("utf-8"),
-    )
+    pass
 
 
 @_register_loader(_simple_types)
 def _load_simple(obj_type, transferer, json_annotation, json_obj):
-    new_obj = pickle.loads(base64.b64decode(json_obj), encoding="utf-8")
-    if not isinstance(new_obj, obj_type):
-        raise RuntimeError("Pickle didn't create an object of the proper type")
-    return new_obj
+    pass
 
 
 @_register_dumper(_container_types)
 def _dump_container(obj_type, transferer, obj):
-    try:
-        new_obj = transferer.pickle_container(obj)
-    except RuntimeError as e:
-        raise RuntimeError("Cannot dump container %s: %s" % (str(obj), e))
-    if new_obj is None:
-        return _dump_simple(obj_type, transferer, obj)
-    else:
-        _, dump = _dump_simple(obj_type, transferer, new_obj)
-        return True, dump
+    pass
 
 
 @_register_loader(_container_types)
 def _load_container(obj_type, transferer, json_annotation, json_obj):
-    obj = _load_simple(obj_type, transferer, json_annotation, json_obj)
-    if json_annotation:
-        # This means we had pickled references
-        obj = transferer.unpickle_container(obj)
-    return obj
+    pass
 
 
 if sys.version_info[0] >= 3:
 
     @_register_dumper((str,))
     def _dump_str(obj_type, transferer, obj):
-        return _dump_simple(obj_type, transferer, obj)
+        pass
 
     @_register_loader((str,))
     def _load_str(obj_type, transferer, json_annotation, json_obj):
-        return _load_simple(obj_type, transferer, json_annotation, json_obj)
+        pass
 
     @_register_dumper((InvalidLong,))
     def _dump_invalidlong(obj_type, transferer, obj):
-        return _dump_simple(int, transferer, obj)
+        pass
 
     @_register_loader((InvalidLong,))
     def _load_invalidlong(obj_type, transferer, json_annotation, json_obj):
-        return _load_simple(int, transferer, json_annotation, json_obj)
+        pass
 
     @_register_dumper((InvalidUnicode,))
     def _dump_invalidunicode(obj_type, transferer, obj):
-        return _dump_simple(str, transferer, obj)
+        pass
 
     @_register_loader((InvalidUnicode,))
     def _load_invalidunicode(obj_type, transferer, json_annotation, json_obj):
-        return _load_simple(str, transferer, json_annotation, json_obj)
+        pass
 
 else:
 
     @_register_dumper((str,))
     def _dump_str(obj_type, transferer, obj):
-        return _dump_simple(obj_type, transferer, obj.encode("utf-8"))
+        pass
 
     @_register_loader((str,))
     def _load_str(obj_type, transferer, json_annotation, json_obj):
         # The object is actually bytes
-        return (_load_simple(bytes, json_annotation, json_obj)).decode("utf-8")
+        pass
 
     @_register_dumper((unicode, long))  # noqa F821
     def _dump_py2_simple(obj_type, transferer, obj):
-        return _dump_simple(obj_type, transferer, obj)
+        pass
 
     @_register_loader((unicode, long))  # noqa F821
     def _load_py2_simple(obj_type, transferer, json_annotation, json_obj):
-        return _load_simple(obj_type, transferer, json_annotation, json_obj)
+        pass
 
 
 class DataTransferer(object):
@@ -200,10 +178,7 @@ class DataTransferer(object):
         return DataTransferer._can_dump(DataTransferer.can_simple_dump, obj)
 
     def can_dump(self, obj):
-        r = DataTransferer._can_dump(self.can_dump, obj)
-        if not r:
-            return self._connection.can_encode(obj)
-        return False
+        pass
 
     def dump(self, obj):
         obj_type = type(obj)
@@ -256,113 +231,13 @@ class DataTransferer(object):
 
     # _container_types = (list, tuple, set, frozenset, dict, OrderedDict)
     def _transform_container(self, checker, processor, recursor, obj, in_place=True):
-        def _sub_process(obj):
-            obj_type = type(obj)
-            if obj is None or obj_type in _simple_types or obj_type == str:
-                return None
-            elif obj_type in _container_types:
-                return recursor(obj)
-            elif checker(obj):
-                return processor(obj)
-            else:
-                raise RuntimeError(
-                    "Cannot pickle object of type %s: %s" % (obj_type, str(obj))
-                )
-
-        cast_to = None
-        key_change_allowed = True
-        update_default_factory = False
-        has_changes = False
-        if isinstance(obj, (tuple, set, frozenset)):
-            cast_to = type(obj)
-            obj = list(obj)
-            in_place = True  # We can do in place since we copied the object
-        if isinstance(obj, OrderedDict):
-            key_change_allowed = False
-        if isinstance(obj, defaultdict):
-            # In this case, we use a hack to store the default_factory
-            # function inside the dictionary which will get it pickled by
-            # the server (as a reference). This is because if this is a lambda
-            # it won't pickle well.
-            if callable(obj.default_factory):
-                if not in_place:
-                    obj = copy(obj)
-                    in_place = True
-                obj["__default_factory"] = obj.default_factory
-                obj.default_factory = None
-            elif obj.get("__default_factory") is not None:
-                # This is in the unpickle path, we need to reset the factory properly
-                update_default_factory = True
-            has_changes = True
-        # We now deal with list or dict
-        if isinstance(obj, list):
-            for idx in range(len(obj)):
-                sub_obj = _sub_process(obj[idx])
-                if sub_obj is not None:
-                    has_changes = True
-                    if not in_place:
-                        obj = list(obj)
-                        in_place = True
-                    obj[idx] = sub_obj
-        elif isinstance(obj, dict):
-            new_items = {}
-            del_keys = []
-            for k, v in obj.items():
-                sub_key = _sub_process(k)
-                if sub_key is not None:
-                    if not key_change_allowed:
-                        raise RuntimeError(
-                            "OrderedDict key cannot contain references -- "
-                            "this would change the order"
-                        )
-                    has_changes = True
-                sub_val = _sub_process(v)
-                if sub_val is not None:
-                    has_changes = True
-                if has_changes and not in_place:
-                    obj = copy(obj)
-                    in_place = True
-                if sub_key:
-                    if sub_val:
-                        new_items[sub_key] = sub_val
-                    else:
-                        new_items[sub_key] = v
-                    del_keys.append(k)
-                else:
-                    if sub_val:
-                        obj[k] = sub_val
-            for k in del_keys:
-                del obj[k]
-            obj.update(new_items)
-        else:
-            raise RuntimeError("Unknown container type: %s" % type(obj))
-        if update_default_factory:
-            # We do this here because we now unpickled the reference
-            # to default_dict and can set it back up again.
-            obj.default_factory = obj["__default_factory"]
-            del obj["__default_factory"]
-        if has_changes:
-            if cast_to:
-                return cast_to(obj)
-            return obj
-        return None
+        pass
 
     def pickle_container(self, obj):
-        return self._transform_container(
-            self._connection.can_pickle,
-            self._connection.pickle_object,
-            self.pickle_container,
-            obj,
-            in_place=False,
-        )
+        pass
 
     def unpickle_container(self, obj):
-        return self._transform_container(
-            lambda x: isinstance(x, ObjReference),
-            self._connection.unpickle_object,
-            self.unpickle_container,
-            obj,
-        )
+        pass
 
     @staticmethod
     def _can_dump(recursive_func, obj):
